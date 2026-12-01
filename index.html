@@ -1,0 +1,2907 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>浩鼎 (4174.TWO) 每日觀測與分批下車儀表板</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', 'PingFang TC', 'Microsoft JhengHei', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tab-btn {
+      transition: all 0.18s ease;
+    }
+    .tab-btn.active {
+      background-color: #0f172a;
+      color: #ffffff;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.15);
+    }
+    .tw-up { color: #dc2626; }
+    .tw-down { color: #16a34a; }
+    .card-surface {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 0.875rem;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="min-h-screen antialiased">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white shadow-lg transition-opacity">
+    <i data-lucide="check-circle-2" class="h-4 w-4 text-emerald-400"></i>
+    <span id="toastText">已更新</span>
+  </div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur">
+    <div class="mx-auto max-w-7xl px-4 py-3 sm:px-6">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-900 text-white font-bold text-sm tracking-tight">
+            4174
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900">浩鼎 (4174.TWO) 每日觀測與下車儀表板</h1>
+              <span class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-semibold text-amber-800">
+                <i data-lucide="alert-triangle" class="h-3 w-3"></i>
+                11/24 起暫停資券
+              </span>
+            </div>
+            <p class="text-xs text-slate-500">台灣上櫃生技醫療（紅漲綠跌）｜數據基準：2026/11/30（11/30停牌公布鼎晉解盲成功，12/01復牌）</p>
+          </div>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="text-right">
+            <div class="flex items-baseline justify-end gap-1.5">
+              <span id="hdrClosePrice" class="text-xl sm:text-2xl font-extrabold tw-up tabular-nums">65.50</span>
+              <span id="hdrPctBadge" class="rounded bg-red-600 px-1.5 py-0.5 text-xs font-bold text-white">漲停 +9.90%</span>
+            </div>
+            <div id="hdrSubMeta" class="text-xs text-slate-500 tabular-nums">+5.90 元｜量 2,163 張｜振幅 19.80%</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="mt-3 flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5" aria-label="儀表板分頁">
+        <button type="button" data-tab="overview" class="tab-btn active shrink-0 inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100">
+          <i data-lucide="compass" class="h-4 w-4"></i>總覽與下車決策
+        </button>
+        <button type="button" data-tab="technicals" class="tab-btn shrink-0 inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100">
+          <i data-lucide="trending-up" class="h-4 w-4"></i>股價與技術線型
+        </button>
+        <button type="button" data-tab="chips" class="tab-btn shrink-0 inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100">
+          <i data-lucide="layers" class="h-4 w-4"></i>籌碼與法人動向
+        </button>
+        <button type="button" data-tab="fundamentals" class="tab-btn shrink-0 inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100">
+          <i data-lucide="flask-conical" class="h-4 w-4"></i>基本面與年底利多
+        </button>
+        <button type="button" data-tab="log" class="tab-btn shrink-0 inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100">
+          <i data-lucide="clipboard-list" class="h-4 w-4"></i>每日觀測日誌與來源
+        </button>
+        <button type="button" data-tab="database" class="tab-btn shrink-0 inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100">
+          <i data-lucide="database" class="h-4 w-4"></i>累積資料庫
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-4 py-5 sm:px-6 space-y-5">
+
+    <!-- Google Sheets Live Sync Bar -->
+    <div class="rounded-xl border border-slate-200 bg-white px-4 py-2.5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="syncDot" class="inline-block h-2.5 w-2.5 rounded-full bg-amber-400"></span>
+          <span id="syncStatusText" class="font-semibold text-slate-700">使用內建基準 (2026/11/30)｜將試算表設為「知道連結的人可檢視」即可自動同步每日排程累積資料</span>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <a id="sheetExternalLink" href="https://docs.google.com/spreadsheets/d/1Uvmo30_w4Ho8nssF_KyRUrHjUQnAyG1LbCEuu1lQ0Jg/edit" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1 font-semibold text-slate-700 hover:bg-slate-100">
+            <i data-lucide="sheet" class="h-3.5 w-3.5 text-emerald-600"></i>開啟雲端資料庫
+          </a>
+          <button id="syncNowBtn" type="button" class="inline-flex items-center gap-1 rounded-lg bg-slate-900 px-2.5 py-1 font-semibold text-white hover:bg-slate-800">
+            <i data-lucide="refresh-cw" class="h-3.5 w-3.5"></i>立即同步
+          </button>
+          <button id="toggleSheetConfigBtn" type="button" class="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2 py-1 font-medium text-slate-600 hover:bg-slate-100">
+            設定 ID
+          </button>
+        </div>
+      </div>
+      <div id="sheetConfigPanel" class="hidden mt-2.5 pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-2 text-xs">
+        <label for="sheetIdInput" class="font-semibold text-slate-600">Google Sheet ID：</label>
+        <input id="sheetIdInput" type="text" value="1Uvmo30_w4Ho8nssF_KyRUrHjUQnAyG1LbCEuu1lQ0Jg" class="flex-1 min-w-[220px] rounded-lg border border-slate-300 px-2.5 py-1 font-mono text-xs" />
+        <button id="saveSheetIdBtn" type="button" class="rounded-lg bg-slate-900 px-3 py-1 font-semibold text-white hover:bg-slate-800">套用並同步</button>
+      </div>
+    </div>
+
+    <!-- Top KPI Strip (Always visible for daily quick scan — Auto-Synced) -->
+    <section class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div class="card-surface p-4">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+          <span id="kpiDateLabel">最新收盤 (11/30)</span>
+          <span id="kpiPriceBadge" class="rounded bg-indigo-50 px-1.5 py-0.5 text-[11px] font-semibold text-indigo-700">11/30 停牌</span>
+        </div>
+        <div class="mt-1.5 flex items-baseline gap-2">
+          <span id="kpiCloseVal" class="text-2xl font-extrabold tw-up tabular-nums">65.50</span>
+          <span id="kpiChgVal" class="text-xs font-semibold text-slate-500 tabular-nums">0.00 (0.00%)</span>
+        </div>
+        <p id="kpiOhlText" class="mt-1 text-xs text-slate-500">11/27 漲停 65.50｜12/01 恢復交易</p>
+      </div>
+
+      <div class="card-surface p-4">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+          <span>2026 Q3–Q4 波段位置</span>
+          <span class="text-[11px] font-semibold text-slate-600">52 週高低</span>
+        </div>
+        <div class="mt-1.5 flex items-baseline gap-2">
+          <span id="kpiFromHigh" class="text-2xl font-extrabold text-slate-900 tabular-nums">-21.1%</span>
+          <span id="kpiHighRef" class="text-xs text-slate-500">距高點 83.00</span>
+        </div>
+        <div class="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-100">
+          <div id="kpiRangeBar" class="h-full rounded-full bg-red-500" style="width: 70.2%"></div>
+        </div>
+        <p id="kpiRangeText" class="mt-1 text-[11px] text-slate-500 tabular-nums">低 24.30 (09/04) ── 高 83.00 (11/18)</p>
+      </div>
+
+      <div class="card-surface p-4">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+          <span>淨值與信用狀態</span>
+          <span class="rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-semibold text-amber-800">停資券</span>
+        </div>
+        <div class="mt-1.5 flex items-baseline gap-2">
+          <span class="text-2xl font-extrabold text-slate-900 tabular-nums">9.23 <span class="text-sm font-semibold text-slate-500">元</span></span>
+          <span id="kpiPbrVal" class="text-xs font-semibold text-amber-700">PBR ~7.1x</span>
+        </div>
+        <p id="kpiMarginText" class="mt-1 text-xs text-slate-500">Q3 跌破票面 10 元｜融資 1,935 張連減</p>
+      </div>
+
+      <div class="card-surface p-4">
+        <div class="flex items-center justify-between text-xs font-medium text-slate-500">
+          <span>最新重大催化劑</span>
+          <span id="kpiEventTag" class="rounded bg-indigo-50 px-1.5 py-0.5 text-[11px] font-semibold text-indigo-700">重大解盲</span>
+        </div>
+        <div id="kpiEventTitle" class="mt-1.5 text-sm sm:text-base font-extrabold text-slate-900 leading-snug line-clamp-1">鼎晉 OBI-858 解盲成功</div>
+        <p id="kpiEventDesc" class="mt-1 text-xs text-slate-600 line-clamp-2">兩項三期臨床 p&lt;0.001 達標，12/01 起恢復交易</p>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 1: OVERVIEW & EXIT PLANNER ==================== -->
+    <section id="tab-overview" class="tab-panel space-y-5">
+
+      <!-- Reality Check Banner -->
+      <div class="rounded-xl border border-amber-200 bg-amber-50/80 p-4">
+        <div class="flex items-start gap-3">
+          <div class="mt-0.5 rounded-lg bg-amber-100 p-1.5 text-amber-800">
+            <i data-lucide="shield-alert" class="h-5 w-5"></i>
+          </div>
+          <div class="space-y-1 text-sm">
+            <h2 id="overviewBannerTitle" class="font-bold text-amber-950">最新盤後決策摘要：鼎晉 OBI-858 三期解盲成功，12/01 復牌嚴防利多出盡</h2>
+            <p id="overviewBannerBody" class="text-amber-900/90 leading-relaxed">
+              浩鼎 Q4 強漲核心動能來自 <strong>11/13 諾華 20 億美元 ADC 授權</strong> 與 <strong>11/30 子公司鼎晉 (7876) OBI-858 三期解盲成功 (p&lt;0.001)</strong>。由於 Q3 每股淨值 9.23 元已於 <strong>11/24 起暫停融資融券</strong>，缺乏融資助漲下短線震盪極大，建議把握復牌脈衝於關鍵壓力區<strong>分批減碼、嚴守月線移動停利</strong>。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4-Pillar Daily Signal Cards (Auto-Synced) -->
+      <div class="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-4">
+        <div class="card-surface p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">1. 股價與量能</span>
+              <span id="p1Badge" class="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-bold text-red-700">劇烈震盪</span>
+            </div>
+            <p id="p1Title" class="mt-2 text-sm font-semibold text-slate-900">11/30 停牌｜前收 65.50 元</p>
+            <p id="p1Desc" class="mt-1 text-xs text-slate-600 leading-relaxed">11/27 漲停量 2,197 張；自 9/4 低點 24.30 累積漲幅 +169.5%，屬高檔換手區。</p>
+          </div>
+          <button type="button" data-goto="technicals" class="mt-3 text-left text-xs font-semibold text-slate-700 hover:text-slate-950 inline-flex items-center gap-1">
+            查看走勢與量價 <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
+          </button>
+        </div>
+
+        <div class="card-surface p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">2. 技術線型</span>
+              <span id="p2Badge" class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800">反彈遇壓</span>
+            </div>
+            <p id="p2Title" class="mt-2 text-sm font-semibold text-slate-900">站穩月線 61.03，上方 MA10 反壓</p>
+            <p id="p2Desc" class="mt-1 text-xs text-slate-600 leading-relaxed">重站 MA5 (64.98) 與 MA20 (61.03)，上方 MA10 (68.59) 與 78.4–83.0 套牢區在前。</p>
+          </div>
+          <button type="button" data-goto="technicals" class="mt-3 text-left text-xs font-semibold text-slate-700 hover:text-slate-950 inline-flex items-center gap-1">
+            查看均線與支撐壓力 <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
+          </button>
+        </div>
+
+        <div class="card-surface p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">3. 籌碼結構</span>
+              <span id="p3Badge" class="inline-flex items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-bold text-amber-800">三主力鎖碼</span>
+            </div>
+            <p id="p3Title" class="mt-2 text-sm font-semibold text-slate-900">三大主力未賣，投信 +157 張</p>
+            <p id="p3Desc" class="mt-1 text-xs text-slate-600 leading-relaxed">國泰-館前/元大-淡水/富邦-青埔合計 3,825 張未倒貨；融資連減至 1,935 張。</p>
+          </div>
+          <button type="button" data-goto="chips" class="mt-3 text-left text-xs font-semibold text-slate-700 hover:text-slate-950 inline-flex items-center gap-1">
+            查看法人與大戶變化 <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
+          </button>
+        </div>
+
+        <div class="card-surface p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">4. 基本面與事件</span>
+              <span id="p4Badge" class="inline-flex items-center gap-1 rounded-full bg-indigo-100 px-2 py-0.5 text-xs font-bold text-indigo-800">解盲達標</span>
+            </div>
+            <p id="p4Title" class="mt-2 text-sm font-semibold text-slate-900">鼎晉 OBI-858 三期解盲成功</p>
+            <p id="p4Desc" class="mt-1 text-xs text-slate-600 leading-relaxed">兩項三期試驗 p&lt;0.001 達標，12/01 復牌；仍須留意 Q3 淨值 9.23 停資券與利多出盡風險。</p>
+          </div>
+          <button type="button" data-goto="fundamentals" class="mt-3 text-left text-xs font-semibold text-slate-700 hover:text-slate-950 inline-flex items-center gap-1">
+            查看財報與產品線 <i data-lucide="arrow-right" class="h-3.5 w-3.5"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Top 3 Key Brokers Daily Tracker (60-Day Main Force) -->
+      <div class="card-surface p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="radar" class="h-4 w-4 text-red-600"></i>
+              波段鎖碼「前三買超主力分點」每日特別追蹤（60 日基準：11/25）
+            </h2>
+            <p class="text-xs text-slate-500">前三名合計買超 <strong>3,825 張</strong>（佔 Top 10 總買超 6,644 張之 <strong>57.6%</strong>），每日收盤輸入當日進出張數，立即監控主力是否開始倒貨</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="top3StatusBadge" class="rounded-full bg-red-50 px-2.5 py-1 text-xs font-bold text-red-700">主力鎖碼中</span>
+            <button id="resetBrokerTrackBtn" type="button" class="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100">重置異動</button>
+          </div>
+        </div>
+
+        <!-- 3 Broker Cards -->
+        <div id="top3CardsGrid" class="grid grid-cols-1 gap-3 md:grid-cols-3"></div>
+
+        <!-- Quick Daily Broker Input Form -->
+        <form id="brokerTrackForm" class="grid grid-cols-1 gap-2.5 sm:grid-cols-12 rounded-xl bg-slate-50 p-3.5 border border-slate-200/80">
+          <div class="sm:col-span-2">
+            <label for="btDate" class="block text-[11px] font-semibold text-slate-600 mb-1">交易日</label>
+            <input id="btDate" type="date" value="2026-11-27" required class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium" />
+          </div>
+          <div class="sm:col-span-3">
+            <label for="btCathay" class="block text-[11px] font-semibold text-slate-600 mb-1">國泰-館前 (+/-張)</label>
+            <input id="btCathay" type="number" step="1" placeholder="例：0 或 -120" value="0" required class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold tabular-nums" />
+          </div>
+          <div class="sm:col-span-3">
+            <label for="btYuanta" class="block text-[11px] font-semibold text-slate-600 mb-1">元大-淡水 (+/-張)</label>
+            <input id="btYuanta" type="number" step="1" placeholder="例：0 或 -80" value="0" required class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold tabular-nums" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="btFubon" class="block text-[11px] font-semibold text-slate-600 mb-1">富邦-青埔 (+/-張)</label>
+            <input id="btFubon" type="number" step="1" placeholder="例：0 或 -50" value="0" required class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-semibold tabular-nums" />
+          </div>
+          <div class="sm:col-span-2 flex items-end">
+            <button type="submit" class="w-full rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">記錄當日進出</button>
+          </div>
+        </form>
+
+        <!-- Daily Broker History Table -->
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500">
+                <th class="py-1.5 pr-2">日期</th>
+                <th class="py-1.5 px-2 text-right">國泰-館前</th>
+                <th class="py-1.5 px-2 text-right">元大-淡水</th>
+                <th class="py-1.5 px-2 text-right">富邦-青埔</th>
+                <th class="py-1.5 px-2 text-right">三主力合計</th>
+                <th class="py-1.5 pl-2 text-right">操作</th>
+              </tr>
+            </thead>
+            <tbody id="brokerTrackTbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Exit Calculator + Daily Checklist -->
+      <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+
+        <!-- Interactive Position & Staged Exit Planner -->
+        <div class="card-surface p-5 lg:col-span-7 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                <i data-lucide="calculator" class="h-4 w-4 text-slate-700"></i>
+                持股損益試算與三段分批下車規劃器
+              </h2>
+              <p class="text-xs text-slate-500">輸入你的實際持股張數與均價，即時模擬不同技術壓力位的下車獲利（1 張 = 1,000 股）</p>
+            </div>
+            <label class="inline-flex items-center gap-1.5 text-xs font-medium text-slate-600 cursor-pointer select-none">
+              <input id="includeFees" type="checkbox" checked class="h-4 w-4 rounded border-slate-300 text-slate-900 focus:ring-slate-900" />
+              計入交易稅 (0.3%) 與手續費 (0.1425%)
+            </label>
+          </div>
+
+          <!-- Inputs -->
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            <div>
+              <label for="inputLots" class="block text-xs font-semibold text-slate-600 mb-1">持有張數 (張)</label>
+              <input id="inputLots" type="number" min="0.1" step="1" value="5" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold tabular-nums focus:border-slate-900 focus:outline-none" />
+            </div>
+            <div>
+              <label for="inputCost" class="block text-xs font-semibold text-slate-600 mb-1">平均成本價 (元)</label>
+              <input id="inputCost" type="number" min="1" step="0.1" value="48.00" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold tabular-nums focus:border-slate-900 focus:outline-none" />
+            </div>
+            <div>
+              <label for="inputSimPrice" class="block text-xs font-semibold text-slate-600 mb-1">模擬出場價 (元)</label>
+              <input id="inputSimPrice" type="number" min="1" step="0.1" value="65.50" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm font-semibold tabular-nums focus:border-slate-900 focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- Quick Technical Price Presets -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-xs font-medium text-slate-500 mr-1">快速帶入關鍵價位：</span>
+            <button type="button" data-price="53.70" class="preset-price-btn rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100">洗盤低 53.7</button>
+            <button type="button" data-price="61.03" class="preset-price-btn rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100">月線 61.03</button>
+            <button type="button" data-price="65.50" class="preset-price-btn rounded-md border border-red-200 bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700 hover:bg-red-100">現價 65.50</button>
+            <button type="button" data-price="68.59" class="preset-price-btn rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100">MA10 68.59</button>
+            <button type="button" data-price="72.90" class="preset-price-btn rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100">缺口壓 72.9</button>
+            <button type="button" data-price="83.00" class="preset-price-btn rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-100">52週高 83.0</button>
+          </div>
+
+          <!-- Single-Price Summary Metrics -->
+          <div class="grid grid-cols-3 gap-2.5 rounded-xl bg-slate-50 p-3.5 border border-slate-200/80">
+            <div>
+              <div class="text-[11px] font-medium text-slate-500">總投入成本</div>
+              <div id="outCost" class="mt-0.5 text-sm sm:text-base font-bold text-slate-900 tabular-nums">—</div>
+            </div>
+            <div>
+              <div class="text-[11px] font-medium text-slate-500">模擬總市值</div>
+              <div id="outValue" class="mt-0.5 text-sm sm:text-base font-bold text-slate-900 tabular-nums">—</div>
+            </div>
+            <div>
+              <div class="text-[11px] font-medium text-slate-500">預估淨損益 / 報酬率</div>
+              <div id="outPnL" class="mt-0.5 text-sm sm:text-base font-extrabold tabular-nums">—</div>
+            </div>
+          </div>
+
+          <!-- 3-Tranche Staged Exit Strategy Table -->
+          <div class="space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-600">三段式分批下車配比（可調整）</h3>
+              <span id="pctWarning" class="text-xs font-semibold text-slate-500">合計：100%</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="border-b border-slate-200 text-slate-500">
+                    <th class="py-2 pr-2 font-semibold">批次 / 觸發情境</th>
+                    <th class="py-2 px-2 font-semibold">目標價 (元)</th>
+                    <th class="py-2 px-2 font-semibold">減碼比例 (%)</th>
+                    <th class="py-2 px-2 font-semibold text-right">賣出張數</th>
+                    <th class="py-2 pl-2 font-semibold text-right">預估淨損益</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr>
+                    <td class="py-2.5 pr-2">
+                      <div class="font-semibold text-slate-900">第一批：短壓先落袋</div>
+                      <div class="text-[11px] text-slate-500">MA10 (68.59) 至缺口壓 (72.9)</div>
+                    </td>
+                    <td class="py-2.5 px-2">
+                      <input id="t1Price" type="number" step="0.5" value="71.0" class="w-20 rounded border border-slate-300 px-2 py-1 font-semibold tabular-nums" />
+                    </td>
+                    <td class="py-2.5 px-2">
+                      <input id="t1Pct" type="number" min="0" max="100" step="5" value="30" class="w-16 rounded border border-slate-300 px-2 py-1 font-semibold tabular-nums" />
+                    </td>
+                    <td id="t1Lots" class="py-2.5 px-2 text-right font-semibold tabular-nums text-slate-700">—</td>
+                    <td id="t1PnL" class="py-2.5 pl-2 text-right font-bold tabular-nums">—</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 pr-2">
+                      <div class="font-semibold text-slate-900">第二批：解盲利多脈衝</div>
+                      <div class="text-[11px] text-slate-500">11/17 漲停至前高套牢區 (78.4–83)</div>
+                    </td>
+                    <td class="py-2.5 px-2">
+                      <input id="t2Price" type="number" step="0.5" value="79.0" class="w-20 rounded border border-slate-300 px-2 py-1 font-semibold tabular-nums" />
+                    </td>
+                    <td class="py-2.5 px-2">
+                      <input id="t2Pct" type="number" min="0" max="100" step="5" value="40" class="w-16 rounded border border-slate-300 px-2 py-1 font-semibold tabular-nums" />
+                    </td>
+                    <td id="t2Lots" class="py-2.5 px-2 text-right font-semibold tabular-nums text-slate-700">—</td>
+                    <td id="t2PnL" class="py-2.5 pl-2 text-right font-bold tabular-nums">—</td>
+                  </tr>
+                  <tr>
+                    <td class="py-2.5 pr-2">
+                      <div class="font-semibold text-slate-900">第三批：尾倉移動停利</div>
+                      <div class="text-[11px] text-slate-500">跌破月線 61.0 或年底結帳清倉</div>
+                    </td>
+                    <td class="py-2.5 px-2">
+                      <input id="t3Price" type="number" step="0.5" value="62.0" class="w-20 rounded border border-slate-300 px-2 py-1 font-semibold tabular-nums" />
+                    </td>
+                    <td class="py-2.5 px-2">
+                      <input id="t3Pct" type="number" min="0" max="100" step="5" value="30" class="w-16 rounded border border-slate-300 px-2 py-1 font-semibold tabular-nums" />
+                    </td>
+                    <td id="t3Lots" class="py-2.5 px-2 text-right font-semibold tabular-nums text-slate-700">—</td>
+                    <td id="t3PnL" class="py-2.5 pl-2 text-right font-bold tabular-nums">—</td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr class="border-t-2 border-slate-200 bg-slate-50/70">
+                    <td colspan="3" class="py-2.5 px-2 font-bold text-slate-800">三批合計執行預估（均賣價 <span id="avgSellPrice" class="tabular-nums">—</span> 元）</td>
+                    <td id="totalSellLots" class="py-2.5 px-2 text-right font-bold tabular-nums text-slate-900">—</td>
+                    <td id="totalPlanPnL" class="py-2.5 pl-2 text-right font-extrabold tabular-nums">—</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Daily Exit Signal Checklist -->
+        <div class="card-surface p-5 lg:col-span-5 flex flex-col justify-between space-y-4">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                  <i data-lucide="list-checks" class="h-4 w-4 text-slate-700"></i>
+                  每日盤後「下車警訊」檢核表
+                </h2>
+                <p class="text-xs text-slate-500">每日收盤勾選已發生的訊號，自動評估減碼急迫度</p>
+              </div>
+              <button id="resetChecklistBtn" type="button" class="rounded-lg border border-slate-200 px-2.5 py-1 text-xs font-medium text-slate-600 hover:bg-slate-100">
+                重置
+              </button>
+            </div>
+
+            <!-- Exit Urgency Meter -->
+            <div class="rounded-xl border border-slate-200 bg-slate-50 p-3">
+              <div class="flex items-center justify-between text-xs font-semibold">
+                <span class="text-slate-600">今日下車警訊指數</span>
+                <span id="signalBadge" class="rounded-full px-2.5 py-0.5 text-xs font-bold">0 / 8 項</span>
+              </div>
+              <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200">
+                <div id="signalBar" class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: 0%"></div>
+              </div>
+              <p id="signalAdvice" class="mt-2 text-xs text-slate-600 leading-relaxed">勾選今日盤後出現的異常訊號，系統將即時更新操作紀律提醒。</p>
+            </div>
+
+            <!-- Checklist Items -->
+            <div id="checklistContainer" class="space-y-2"></div>
+          </div>
+
+          <p class="text-[11px] text-slate-400 border-t border-slate-100 pt-2.5">
+            * 檢核狀態會自動儲存在瀏覽器本機，不構成投資建議，請依自身風險承受度執行紀律。
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: PRICE & TECHNICALS ==================== -->
+    <section id="tab-technicals" class="tab-panel hidden space-y-5">
+      <!-- Price Chart Card -->
+      <div class="card-surface p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">浩鼎 (4174) 股價與成交量走勢圖</h2>
+            <p class="text-xs text-slate-500">資料來源：Goodinfo 日K線歷史資料 (至 11/26) ＋ 玩股網/CMoney (11/27 收盤 65.50 元)</p>
+          </div>
+          <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
+            <button type="button" data-chart-mode="daily" class="chart-mode-btn rounded-md bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 shadow-sm">近 21 交易日 (10/30–11/27)</button>
+            <button type="button" data-chart-mode="monthly" class="chart-mode-btn rounded-md px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900">Q3–Q4 月線波段 (07–11月)</button>
+          </div>
+        </div>
+        <div class="relative h-72 sm:h-80 w-full">
+          <canvas id="priceChart"></canvas>
+        </div>
+        <div class="flex flex-wrap gap-2 text-[11px] text-slate-600">
+          <span class="rounded bg-slate-100 px-2 py-1"><strong>11/13</strong> 暫停交易（公告諾華 20 億美元 ADC 授權）</span>
+          <span class="rounded bg-slate-100 px-2 py-1"><strong>11/18</strong> 處置首日創 52 週高 83.00 元後爆量 2,800 張收黑</span>
+          <span class="rounded bg-amber-50 text-amber-800 px-2 py-1"><strong>11/24</strong> 停資券生效</span>
+          <span class="rounded bg-red-50 text-red-700 px-2 py-1"><strong>11/27</strong> 早盤跌停 53.70 → 急拉漲停 65.50</span>
+        </div>
+      </div>
+
+      <!-- Moving Averages + Support/Resistance Ladder -->
+      <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <!-- MA & Oscillators -->
+        <div class="card-surface p-5 lg:col-span-7 space-y-4">
+          <h3 class="text-base font-bold text-slate-900">移動平均線 (MA) 與乖離率對照</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500">
+                  <th class="py-2 pr-2">均線週期</th>
+                  <th class="py-2 px-2 text-right">11/26 基準</th>
+                  <th class="py-2 px-2 text-right">11/27 推算</th>
+                  <th class="py-2 px-2 text-right">11/27 乖離率</th>
+                  <th class="py-2 pl-2">狀態解讀</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr>
+                  <td class="py-2.5 pr-2 font-bold text-slate-900">MA5 (5日線)</td>
+                  <td class="py-2.5 px-2 text-right tabular-nums text-slate-500">64.68</td>
+                  <td id="ma5Val" class="py-2.5 px-2 text-right font-bold tabular-nums text-slate-900">64.98 ↗</td>
+                  <td id="ma5Bias" class="py-2.5 px-2 text-right font-semibold tabular-nums tw-up">+0.80%</td>
+                  <td class="py-2.5 pl-2 text-slate-600">11/27 漲停重站上並翻揚</td>
+                </tr>
+                <tr class="bg-amber-50/50">
+                  <td class="py-2.5 pr-2 font-bold text-slate-900">MA10 (10日線)</td>
+                  <td class="py-2.5 px-2 text-right tabular-nums text-slate-500">68.53</td>
+                  <td id="ma10Val" class="py-2.5 px-2 text-right font-bold tabular-nums text-amber-800">68.59 ↗</td>
+                  <td id="ma10Bias" class="py-2.5 px-2 text-right font-semibold tabular-nums tw-down">-4.51%</td>
+                  <td class="py-2.5 pl-2 font-medium text-amber-900">短線首要反壓關卡</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-2 font-bold text-slate-900">MA20 (月線)</td>
+                  <td class="py-2.5 px-2 text-right tabular-nums text-slate-500">60.02</td>
+                  <td id="ma20Val" class="py-2.5 px-2 text-right font-bold tabular-nums text-slate-900">61.03 ↗</td>
+                  <td id="ma20Bias" class="py-2.5 px-2 text-right font-semibold tabular-nums tw-up">+7.33%</td>
+                  <td class="py-2.5 pl-2 text-slate-600">波段核心防守線，已迅速收復</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-2 font-bold text-slate-900">MA60 (季線)</td>
+                  <td class="py-2.5 px-2 text-right tabular-nums text-slate-500">45.83</td>
+                  <td class="py-2.5 px-2 text-right font-bold tabular-nums text-slate-900">46.49 ↗</td>
+                  <td class="py-2.5 px-2 text-right font-semibold tabular-nums tw-up">+40.89%</td>
+                  <td class="py-2.5 pl-2 text-slate-600">陡峭多頭，正乖離仍偏大</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-2 font-bold text-slate-900">MA120 (半年線)</td>
+                  <td class="py-2.5 px-2 text-right tabular-nums text-slate-500">36.75</td>
+                  <td class="py-2.5 px-2 text-right font-bold tabular-nums text-slate-900">37.05 ↗</td>
+                  <td class="py-2.5 px-2 text-right font-semibold tabular-nums tw-up">+76.79%</td>
+                  <td class="py-2.5 pl-2 text-slate-600">中長線多頭排列</td>
+                </tr>
+                <tr>
+                  <td class="py-2.5 pr-2 font-bold text-slate-900">MA240 (年線)</td>
+                  <td class="py-2.5 px-2 text-right tabular-nums text-slate-500">35.04</td>
+                  <td class="py-2.5 px-2 text-right font-bold tabular-nums text-slate-900">~35.16 ↗</td>
+                  <td class="py-2.5 px-2 text-right font-semibold tabular-nums tw-up">+86.29%</td>
+                  <td class="py-2.5 pl-2 text-slate-600">長線趨勢已由空翻多（已計入 2/3 減資 50%）</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Momentum Indicators -->
+          <div class="grid grid-cols-1 gap-3 sm:grid-cols-3 pt-2">
+            <div class="rounded-xl bg-slate-50 p-3 border border-slate-200/80">
+              <div class="text-[11px] font-semibold text-slate-500">9 日 KD（11/27 推算）</div>
+              <div class="mt-1 text-sm font-bold text-slate-900 tabular-nums">K 30.36 / D 40.05</div>
+              <p class="mt-0.5 text-[11px] text-slate-600">較 11/26 (K25.4/D44.9) 低檔收斂，尚未正式金叉</p>
+            </div>
+            <div class="rounded-xl bg-slate-50 p-3 border border-slate-200/80">
+              <div class="text-[11px] font-semibold text-slate-500">RSI 強弱指標</div>
+              <div class="mt-1 text-sm font-bold text-slate-900 tabular-nums">RSI(14) 58.18</div>
+              <p class="mt-0.5 text-[11px] text-slate-600">11/25 數據；RSI(6) 為 48.39 (11/20)，待 11/27 盤後更新</p>
+            </div>
+            <div class="rounded-xl bg-slate-50 p-3 border border-slate-200/80">
+              <div class="text-[11px] font-semibold text-slate-500">MACD 動能結構</div>
+              <div class="mt-1 text-sm font-bold text-amber-700">高檔收斂偏弱</div>
+              <p class="mt-0.5 text-[11px] text-slate-600">11/19 起回檔使柱狀體轉弱，11/27 盤後數值待結算</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Support & Resistance Ladder -->
+        <div class="card-surface p-5 lg:col-span-5 space-y-3">
+          <h3 class="text-base font-bold text-slate-900">關鍵支撐與壓力價位階梯</h3>
+          <p class="text-xs text-slate-500">由上而下對照套牢壓力與波段防守區，作為分批掛單依據</p>
+          <div class="space-y-2 text-xs">
+            <div class="rounded-lg border border-red-200 bg-red-50/70 p-2.5 flex items-center justify-between gap-2">
+              <div>
+                <span class="font-bold text-red-800">78.40 – 83.00 元</span>
+                <span class="ml-1.5 rounded bg-red-200/70 px-1.5 py-0.5 text-[10px] font-bold text-red-900">強壓力</span>
+                <p class="mt-0.5 text-[11px] text-red-900/80">11/17 一字漲停至 11/18 爆量 2,800 張創高套牢區</p>
+              </div>
+              <span class="font-bold tabular-nums text-red-700 shrink-0">+19.7%~+26.7%</span>
+            </div>
+
+            <div class="rounded-lg border border-orange-200 bg-orange-50/70 p-2.5 flex items-center justify-between gap-2">
+              <div>
+                <span class="font-bold text-orange-900">71.30 – 72.90 元</span>
+                <span class="ml-1.5 rounded bg-orange-200/70 px-1.5 py-0.5 text-[10px] font-bold text-orange-900">中壓力</span>
+                <p class="mt-0.5 text-[11px] text-orange-900/80">11/16 跳空漲停價與 11/25 反彈盤中高點</p>
+              </div>
+              <span class="font-bold tabular-nums text-orange-800 shrink-0">+8.9%~+11.3%</span>
+            </div>
+
+            <div class="rounded-lg border border-amber-200 bg-amber-50/70 p-2.5 flex items-center justify-between gap-2">
+              <div>
+                <span class="font-bold text-amber-900">68.59 元</span>
+                <span class="ml-1.5 rounded bg-amber-200/70 px-1.5 py-0.5 text-[10px] font-bold text-amber-900">短壓力</span>
+                <p class="mt-0.5 text-[11px] text-amber-900/80">11/27 推算 MA10（10日線）短線強弱分界</p>
+              </div>
+              <span class="font-bold tabular-nums text-amber-800 shrink-0">+4.7%</span>
+            </div>
+
+            <div class="rounded-lg border-2 border-slate-900 bg-slate-900 text-white p-2.5 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i data-lucide="crosshair" class="h-4 w-4 text-red-400"></i>
+                <span class="font-bold">目前收盤價：65.50 元</span>
+              </div>
+              <span class="text-[11px] font-semibold text-red-300">11/27 漲停鎖死</span>
+            </div>
+
+            <div class="rounded-lg border border-emerald-200 bg-emerald-50/70 p-2.5 flex items-center justify-between gap-2">
+              <div>
+                <span class="font-bold text-emerald-900">59.60 – 61.03 元</span>
+                <span class="ml-1.5 rounded bg-emerald-200/70 px-1.5 py-0.5 text-[10px] font-bold text-emerald-900">核心支撐</span>
+                <p class="mt-0.5 text-[11px] text-emerald-900/80">MA20 月線 (61.03) 與 11/26 跌停價 (59.60)</p>
+              </div>
+              <span class="font-bold tabular-nums text-emerald-800 shrink-0">-6.8%~-9.0%</span>
+            </div>
+
+            <div class="rounded-lg border border-teal-200 bg-teal-50/70 p-2.5 flex items-center justify-between gap-2">
+              <div>
+                <span class="font-bold text-teal-900">53.70 – 55.10 元</span>
+                <span class="ml-1.5 rounded bg-teal-200/70 px-1.5 py-0.5 text-[10px] font-bold text-teal-900">波段強撐</span>
+                <p class="mt-0.5 text-[11px] text-teal-900/80">11/27 跌停 V 轉低點與 11/10–11/11 跳空區</p>
+              </div>
+              <span class="font-bold tabular-nums text-teal-800 shrink-0">-15.9%~-18.0%</span>
+            </div>
+
+            <div class="rounded-lg border border-slate-200 bg-slate-50 p-2.5 flex items-center justify-between gap-2">
+              <div>
+                <span class="font-bold text-slate-800">43.00 – 46.49 元</span>
+                <span class="ml-1.5 rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-bold text-slate-700">中期生命線</span>
+                <p class="mt-0.5 text-[11px] text-slate-600">MA60 季線 (46.49) 與 11/06 整理低點 (43.00)</p>
+              </div>
+              <span class="font-bold tabular-nums text-slate-600 shrink-0">-29.0%~-34.4%</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: CHIPS & INSTITUTIONAL ==================== -->
+    <section id="tab-chips" class="tab-panel hidden space-y-5">
+      <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <!-- Institutional Flow Chart -->
+        <div class="card-surface p-5 space-y-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">本週三大法人買賣超 (11/23–11/27)</h2>
+            <p class="text-xs text-slate-500">11/23–11/26 源自 Goodinfo；11/27 係依環球生技週報扣減前 4 日推算（投信 +157、外資 +6）</p>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="instChart"></canvas>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center text-xs bg-slate-50 rounded-lg p-2.5 border border-slate-200/70">
+            <div>
+              <div class="text-slate-500">近 5 日外資合計</div>
+              <div id="instSumForeign" class="font-bold tw-down tabular-nums">-981 張</div>
+            </div>
+            <div>
+              <div class="text-slate-500">近 5 日投信合計</div>
+              <div id="instSumTrust" class="font-bold tw-up tabular-nums">+157 張</div>
+            </div>
+            <div>
+              <div class="text-slate-500">最新融資餘額</div>
+              <div id="instLatestMargin" class="font-bold text-slate-900 tabular-nums">1,935 張</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TDCC Whale vs Retail Chart (Auto-Synced) -->
+        <div class="card-surface p-5 space-y-3">
+          <div>
+            <h2 id="tdccTitle" class="text-base font-bold text-slate-900">集保股權分散：大戶 vs 散戶趨勢 (07/03–11/27)</h2>
+            <p id="tdccSubtitle" class="text-xs text-slate-500">最新 11/27 總股東 42,156 人；400 張以上 43.06%（微降 0.84%p），千張以上反升至 36.80%</p>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="tdccChart"></canvas>
+          </div>
+          <div class="grid grid-cols-3 gap-2 text-center text-xs bg-slate-50 rounded-lg p-2.5 border border-slate-200/70">
+            <div>
+              <div id="tdcc400Label" class="text-slate-500">400 張以上 (11/27)</div>
+              <div id="tdcc400Val" class="font-bold tw-up tabular-nums">43.06% (31人)</div>
+            </div>
+            <div>
+              <div class="text-slate-500">1,000 張以上</div>
+              <div id="tdcc1000Val" class="font-bold text-slate-900 tabular-nums">36.80% (17人)</div>
+            </div>
+            <div>
+              <div class="text-slate-500">10 張以下散戶</div>
+              <div id="tdccRetailVal" class="font-bold text-slate-800 tabular-nums">22.10%</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Margin Trading + Major Shareholders / Brokers -->
+      <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <!-- Margin Trading -->
+        <div class="card-surface p-5 lg:col-span-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-base font-bold text-slate-900">信用交易與停資券監控</h3>
+            <span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800">11/24 起停資券</span>
+          </div>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="rounded-lg bg-slate-50 p-3 border border-slate-200/70">
+              <div class="text-slate-500">融資餘額 (11/26)</div>
+              <div id="marginBalCard" class="mt-1 text-lg font-extrabold text-slate-900 tabular-nums">1,935 張</div>
+              <div class="text-[11px] text-slate-500">連減 8 日（11/11 高峰 2,541）</div>
+            </div>
+            <div class="rounded-lg bg-slate-50 p-3 border border-slate-200/70">
+              <div class="text-slate-500">融券餘額 / 券資比</div>
+              <div class="mt-1 text-lg font-extrabold text-slate-900 tabular-nums">18 張 / 0.91%</div>
+              <div class="text-[11px] text-slate-500">10/07 軋空高峰曾達 394 張</div>
+            </div>
+          </div>
+          <ul class="space-y-1.5 text-xs text-slate-600 leading-relaxed list-disc pl-4">
+            <li>因 2026 Q3 每股淨值 <strong>9.23 元</strong> 低於 10 元，11/24 起融資買進歸零，現有 1,983 張融資僅能賣出或現償了結。</li>
+            <li>近 3 個月借券賣出餘額大減 <strong>-1,278 張 (-87.3%)</strong>，空方回補力道已大致釋放完畢。</li>
+            <li>純現股與主力博弈結構下，流動性收縮會放大單日上下震幅（如 11/27 達 19.8%）。</li>
+          </ul>
+        </div>
+
+        <!-- Ruentex & Broker Flows -->
+        <div class="card-surface p-5 lg:col-span-7 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-bold text-slate-900">潤泰集團持股、董監質押與波段主力分點</h3>
+            <span class="rounded-full bg-red-50 px-2.5 py-0.5 text-xs font-bold text-red-700">董監質押比 69.86%</span>
+          </div>
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 text-xs">
+            <div class="space-y-2">
+              <div class="font-bold text-slate-700">潤泰集團持股合計 23.46%（2026/04/28 基準）</div>
+              <div class="space-y-1.5 rounded-lg bg-slate-50 p-3 border border-slate-200/70">
+                <div class="flex justify-between"><span>宜泰投資（法人董事）</span><span class="font-bold tabular-nums">12,883 張 (9.79%)</span></div>
+                <div class="flex justify-between"><span>匯弘投資</span><span class="font-bold tabular-nums">9,503 張 (7.22%)</span></div>
+                <div class="flex justify-between"><span>潤泰全球</span><span class="font-bold tabular-nums">6,429 張 (4.88%)</span></div>
+                <div class="flex justify-between"><span>長春投資</span><span class="font-bold tabular-nums">2,057 張 (1.56%)</span></div>
+              </div>
+              <p class="text-[11px] text-slate-500">
+                全體董監持股 12,883 張 (9.79%)、質押 9,000 張 (69.86%)；<strong>2026 全年無申報轉讓紀錄</strong>。
+              </p>
+            </div>
+            <div class="space-y-2">
+              <div class="font-bold text-slate-700">60 日主力分點買賣超（11/25 分點日報，含鉅額）</div>
+              <div class="space-y-1.5 rounded-lg bg-slate-50 p-3 border border-slate-200/70">
+                <div class="flex justify-between"><span class="text-slate-700">★ 買超 #1：國泰-館前</span><span class="font-bold tw-up tabular-nums">+1,660 張 (鎖碼未賣)</span></div>
+                <div class="flex justify-between"><span class="text-slate-700">★ 買超 #2：元大-淡水</span><span class="font-bold tw-up tabular-nums">+1,178 張 (鎖碼未賣)</span></div>
+                <div class="flex justify-between"><span class="text-slate-700">★ 買超 #3：富邦-青埔</span><span class="font-bold tw-up tabular-nums">+987 張 (鎖碼未賣)</span></div>
+                <div class="flex justify-between"><span class="text-slate-600">買超 #4：臺銀-金山 / #5 福邦</span><span class="font-semibold tw-up tabular-nums">+742 / +405 張</span></div>
+                <div class="flex justify-between border-t border-slate-200 pt-1.5"><span class="text-slate-700">賣超 #1：新加坡商瑞銀</span><span class="font-bold tw-down tabular-nums">-2,055 張</span></div>
+                <div class="flex justify-between"><span class="text-slate-600">賣超 #2：兆豐-南門 / #3 玉山</span><span class="font-semibold tw-down tabular-nums">-447 / -329 張</span></div>
+              </div>
+              <p class="text-[11px] text-slate-500">
+                60 日 Top 10 總買超 6,644 張 vs 總賣超 4,366 張；前三名即包辦 57.6% 買盤，可至「總覽」每日追蹤其出貨進度。
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Top 20 Buy/Sell Brokers Table (Auto-synced from Google Sheet) -->
+      <div class="card-surface p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">前 20 大買賣超券商分點紀錄（同步試算表累積資料）</h3>
+            <p class="text-xs text-slate-500">基準資料為 11/25 近 60 日前十大買超／賣超分點；每日排程追加後可透過上方「立即同步」自動載入最新紀錄</p>
+          </div>
+          <div class="flex gap-1.5" id="top20Filters">
+            <button type="button" data-t20="all" class="t20-filter-btn rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white">全部</button>
+            <button type="button" data-t20="買超" class="t20-filter-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">買超</button>
+            <button type="button" data-t20="賣超" class="t20-filter-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">賣超</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto max-h-80 overflow-y-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead class="sticky top-0 bg-white">
+              <tr class="border-b border-slate-200 text-slate-500">
+                <th class="py-2 pr-2">日期</th>
+                <th class="py-2 px-2">區間</th>
+                <th class="py-2 px-2">方向</th>
+                <th class="py-2 px-2 text-right">排名</th>
+                <th class="py-2 px-2">券商分點</th>
+                <th class="py-2 px-2 text-right">買賣超 (張)</th>
+                <th class="py-2 pl-2">備註</th>
+              </tr>
+            </thead>
+            <tbody id="top20Tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: FUNDAMENTALS & CATALYSTS ==================== -->
+    <section id="tab-fundamentals" class="tab-panel hidden space-y-5">
+      <!-- Financials & Cash Runway -->
+      <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
+        <div class="card-surface p-5 lg:col-span-7 space-y-3">
+          <h2 class="text-base font-bold text-slate-900">2026 Q3 與前三季合併財報體質</h2>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-slate-500">
+                  <th class="py-2 pr-2">財務項目</th>
+                  <th class="py-2 px-2 text-right">2026 Q3 單季</th>
+                  <th class="py-2 px-2 text-right">2026 Q1–Q3 累計</th>
+                  <th class="py-2 pl-2">關鍵說明</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr>
+                  <td class="py-2 pr-2 font-semibold text-slate-900">營業收入</td>
+                  <td class="py-2 px-2 text-right tabular-nums">6,520 仟元</td>
+                  <td class="py-2 px-2 text-right tabular-nums">27,364 仟元</td>
+                  <td class="py-2 pl-2 text-slate-600">年減 27.5%（1–10月累計 29,647 仟元，潤雅 CDMO 為主）</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-2 font-semibold text-slate-900">研發費用</td>
+                  <td class="py-2 px-2 text-right tabular-nums">203,951 仟元</td>
+                  <td class="py-2 px-2 text-right tabular-nums">642,816 仟元</td>
+                  <td class="py-2 pl-2 text-slate-600">較去年同期大減 54.2%（終止 OBI-822/833 聚焦 ADC）</td>
+                </tr>
+                <tr>
+                  <td class="py-2 pr-2 font-semibold text-slate-900">歸屬母公司淨損</td>
+                  <td class="py-2 px-2 text-right tabular-nums tw-down">-247,282 仟元</td>
+                  <td class="py-2 px-2 text-right tabular-nums tw-down">-885,324 仟元</td>
+                  <td class="py-2 pl-2 text-slate-600">較去年同期 (-16.33 億) 減虧 45.8%</td>
+                </tr>
+                <tr class="bg-slate-50/70">
+                  <td class="py-2 pr-2 font-bold text-slate-900">基本 EPS</td>
+                  <td class="py-2 px-2 text-right font-bold tabular-nums tw-down">-1.88 元</td>
+                  <td class="py-2 px-2 text-right font-bold tabular-nums tw-down">-6.73 元</td>
+                  <td class="py-2 pl-2 text-slate-600">Q1 -3.35 / Q2 -1.50 / Q3 -1.88（已反映 50% 減資股本）</td>
+                </tr>
+                <tr class="bg-amber-50/60">
+                  <td class="py-2 pr-2 font-bold text-amber-950">每股淨值 (BPS)</td>
+                  <td class="py-2 px-2 text-right font-bold tabular-nums text-amber-900">9.23 元</td>
+                  <td class="py-2 px-2 text-right tabular-nums text-slate-500">Q2 為 11.30</td>
+                  <td class="py-2 pl-2 font-medium text-amber-900">跌破 10 元票面致 11/24 起暫停信用交易</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Cash Runway Card -->
+        <div class="card-surface p-5 lg:col-span-5 space-y-3">
+          <h3 class="text-base font-bold text-slate-900">現金跑道 (Cash Runway) 與 IFRS 陷阱</h3>
+          <div class="space-y-3 text-xs">
+            <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+              <div class="flex justify-between font-semibold">
+                <span class="text-slate-700">諾華授權前（9 月底估算）</span>
+                <span class="text-red-700 font-bold">約 1.15–1.53 季</span>
+              </div>
+              <div class="mt-1.5 h-2 w-full rounded-full bg-slate-200 overflow-hidden">
+                <div class="h-full bg-red-500 rounded-full" style="width: 22%"></div>
+              </div>
+              <p class="mt-1 text-[11px] text-slate-500">帳上現金約 3.30 億元（次級整理）÷ 季均營業現金流出 2.86 億元（Q3 單季收斂至 2.16 億）</p>
+            </div>
+
+            <div class="rounded-lg border border-emerald-200 bg-emerald-50/60 p-3">
+              <div class="flex justify-between font-semibold">
+                <span class="text-emerald-900">納入諾華 3,000 萬美元簽約金後</span>
+                <span class="text-emerald-800 font-bold">延長至 1.2–1.5 年以上</span>
+              </div>
+              <div class="mt-1.5 h-2 w-full rounded-full bg-emerald-200/70 overflow-hidden">
+                <div class="h-full bg-emerald-600 rounded-full" style="width: 78%"></div>
+              </div>
+              <p class="mt-1 text-[11px] text-emerald-900/80">11/13 簽約金約新台幣 9.8 億元入袋，大幅緩解 2027 年前急迫籌資壓力</p>
+            </div>
+
+            <div class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-amber-950 leading-relaxed">
+              <strong>會計認列關鍵：</strong>依 IFRS 15，諾華 3,000 萬美元簽約金須視履約義務決定於 2026 Q4 一次認列或分期攤銷。若採分期攤銷，年底每股淨值可能無法立即重返 10 元，恢復資券將遞延至 2027 年。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ADC Pipeline Filterable Table -->
+      <div class="card-surface p-5 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">新藥與 ADC 平台研發進度（截至 2026/11）</h3>
+            <p class="text-xs text-slate-500">2025 年終止癌症疫苗後，全面聚焦 ADC 平台授權與子公司鼎晉/圓祥價值釋放</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="pipelineFilters">
+            <button type="button" data-filter="all" class="pipe-filter-btn rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white">全部 (8)</button>
+            <button type="button" data-filter="catalyst" class="pipe-filter-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">授權與解盲焦點</button>
+            <button type="button" data-filter="active" class="pipe-filter-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">臨床進行中</button>
+            <button type="button" data-filter="terminated" class="pipe-filter-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">已終止</button>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500">
+                <th class="py-2 pr-3">項目 / 藥物</th>
+                <th class="py-2 px-2">靶點 / 平台</th>
+                <th class="py-2 px-2">階段狀態</th>
+                <th class="py-2 pl-2">最新進度與市場意義</th>
+              </tr>
+            </thead>
+            <tbody id="pipelineTbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 2026 Timeline & Exit Risk Radar -->
+      <div class="card-surface p-5 space-y-3">
+        <h3 class="text-base font-bold text-slate-900">2026 重大事件時間軸與年底作帳觀察點</h3>
+        <div id="timelineGrid" class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5 text-xs">
+          <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+            <div class="font-bold text-slate-500">2026/02/03</div>
+            <div class="mt-1 font-bold text-slate-900">50% 減資新股上櫃</div>
+            <p class="mt-1 text-slate-600">彌補累虧，股本降至 13.16 億元（131,580 張），減資後開盤 55.20 元。</p>
+          </div>
+          <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+            <div class="font-bold text-slate-500">2026/06/05</div>
+            <div class="mt-1 font-bold text-slate-900">圓祥生技 (6945) 上櫃</div>
+            <p class="mt-1 text-slate-600">浩鼎仍持有 23.73%，11/11 通過雙方雙抗 ADC 合作框架。</p>
+          </div>
+          <div class="rounded-lg border border-red-200 bg-red-50/60 p-3">
+            <div class="font-bold text-red-700">2026/11/13</div>
+            <div class="mt-1 font-bold text-slate-900">諾華 20 億美元授權</div>
+            <p class="mt-1 text-slate-700">簽約金 3,000 萬美元創台灣 ADC 紀錄，推升股價至 11/18 高點 83.00。</p>
+          </div>
+          <div class="rounded-lg border border-amber-200 bg-amber-50/70 p-3">
+            <div class="font-bold text-amber-800">2026/11/24</div>
+            <div class="mt-1 font-bold text-slate-900">暫停融資融券生效</div>
+            <p class="mt-1 text-slate-700">Q3 淨值 9.23 元低於 10 元，觸發融資退場與 11/26 跌停洗盤。</p>
+          </div>
+          <div class="rounded-lg border-2 border-indigo-500 bg-indigo-50/60 p-3">
+            <div class="font-bold text-indigo-700">2026/11/30 – 12/01</div>
+            <div class="mt-1 font-bold text-indigo-950">鼎晉解盲與法說會 ★</div>
+            <p class="mt-1 text-indigo-900">OBI-858 三期解盲最大決戰點，慎防利多出盡或解盲失利劇震。</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: DAILY LOG & VERIFIED SOURCES ==================== -->
+    <section id="tab-log" class="tab-panel hidden space-y-5">
+      <!-- Personal Daily Observation Log -->
+      <div class="card-surface p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="notebook-pen" class="h-4 w-4 text-slate-700"></i>
+              個人每日盤後觀測日誌
+            </h2>
+            <p class="text-xs text-slate-500">每天收盤後花 1 分鐘記錄價量、法人與出場紀律，自動保存於本機瀏覽器</p>
+          </div>
+          <button id="exportLogBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">
+            <i data-lucide="download" class="h-3.5 w-3.5"></i>複製 JSON 備份
+          </button>
+        </div>
+
+        <form id="logForm" class="grid grid-cols-1 gap-3 sm:grid-cols-12 rounded-xl bg-slate-50 p-4 border border-slate-200/80">
+          <div class="sm:col-span-2">
+            <label for="logDate" class="block text-xs font-semibold text-slate-600 mb-1">日期</label>
+            <input id="logDate" type="date" value="2026-11-27" required class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="logClose" class="block text-xs font-semibold text-slate-600 mb-1">收盤價 (元)</label>
+            <input id="logClose" type="number" step="0.05" placeholder="65.50" required class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium tabular-nums" />
+          </div>
+          <div class="sm:col-span-2">
+            <label for="logInst" class="block text-xs font-semibold text-slate-600 mb-1">三大法人 (張)</label>
+            <input id="logInst" type="text" placeholder="例：外+6 投+157" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium" />
+          </div>
+          <div class="sm:col-span-4">
+            <label for="logNote" class="block text-xs font-semibold text-slate-600 mb-1">盤面觀察與下車紀律備忘</label>
+            <input id="logNote" type="text" placeholder="例：鼎晉解盲前爆量漲停，下週盯 MA10 68.59 減碼點" required class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium" />
+          </div>
+          <div class="sm:col-span-2 flex items-end">
+            <button type="submit" class="w-full rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">
+              新增紀錄
+            </button>
+          </div>
+        </form>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr class="border-b border-slate-200 text-slate-500">
+                <th class="py-2 pr-2">日期</th>
+                <th class="py-2 px-2 text-right">收盤價</th>
+                <th class="py-2 px-2">法人動向</th>
+                <th class="py-2 px-2">盤面觀察與操作備忘</th>
+                <th class="py-2 pl-2 text-right">操作</th>
+              </tr>
+            </thead>
+            <tbody id="logTbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Verified Sources & Data Freshness Notes -->
+      <div class="card-surface p-5 space-y-3">
+        <h3 class="text-base font-bold text-slate-900">查核資料來源與時點說明</h3>
+        <div class="rounded-lg bg-slate-50 p-3 text-xs text-slate-600 space-y-1 border border-slate-200/70">
+          <p><strong>資料時點揭露（截至 2026/11/27 18:20 台灣時間）：</strong></p>
+          <p>• 11/27 收盤價 (65.50 元) 與成交量 (2,163/2,168 張) 為當日最新收盤數據；Goodinfo 日K、均線與資券表最新更新至 11/26，本儀表板之 11/27 均線與 KD 為依 65.50 元收盤價推算，11/27 單日法人則依環球生技週報扣減 11/23–11/26 推算。</p>
+          <p>• 集保股權分散最新已公布週別為 2026/11/20；11/27 當週數據將於夜間公布。9 月底帳上現金 3.30 億元為次級財報整理來源。</p>
+        </div>
+        <div id="sourcesGrid" class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3 text-xs">
+          <a href="https://www.cmoney.tw/finance/4174/f00025" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between rounded-lg border border-slate-200 p-2.5 hover:bg-slate-50">
+            <span class="font-medium text-slate-800">CMoney 理財寶｜浩鼎個股概覽 (11/27)</span>
+            <i data-lucide="external-link" class="h-3.5 w-3.5 text-slate-400 shrink-0"></i>
+          </a>
+          <a href="https://www.wantgoo.com/stock/ranking/top-gainer" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between rounded-lg border border-slate-200 p-2.5 hover:bg-slate-50">
+            <span class="font-medium text-slate-800">玩股網｜台股漲幅排行 (11/27)</span>
+            <i data-lucide="external-link" class="h-3.5 w-3.5 text-slate-400 shrink-0"></i>
+          </a>
+          <a href="https://goodinfo.tw/tw/ShowK_Chart.asp?STOCK_ID=4174&CHT_CAT=DATE" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between rounded-lg border border-slate-200 p-2.5 hover:bg-slate-50">
+            <span class="font-medium text-slate-800">Goodinfo｜浩鼎日K線歷史價量</span>
+            <i data-lucide="external-link" class="h-3.5 w-3.5 text-slate-400 shrink-0"></i>
+          </a>
+          <a href="https://news.gbimonthly.com/tw/invest/show.php?num=91726&range=news" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between rounded-lg border border-slate-200 p-2.5 hover:bg-slate-50">
+            <span class="font-medium text-slate-800">環球生技｜11/23–11/27 生技股週報</span>
+            <i data-lucide="external-link" class="h-3.5 w-3.5 text-slate-400 shrink-0"></i>
+          </a>
+          <a href="https://norway.twsthr.info/StockHolders.aspx?stock=4174" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between rounded-lg border border-slate-200 p-2.5 hover:bg-slate-50">
+            <span class="font-medium text-slate-800">神秘金字塔｜浩鼎集保股權分散</span>
+            <i data-lucide="external-link" class="h-3.5 w-3.5 text-slate-400 shrink-0"></i>
+          </a>
+          <a href="https://finlab.finance/stocks/4174" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between rounded-lg border border-slate-200 p-2.5 hover:bg-slate-50">
+            <span class="font-medium text-slate-800">FinLab｜浩鼎法人籌碼與分點庫存</span>
+            <i data-lucide="external-link" class="h-3.5 w-3.5 text-slate-400 shrink-0"></i>
+          </a>
+          <a href="https://www.cna.com.tw/news/afe/202611130234.aspx" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between rounded-lg border border-slate-200 p-2.5 hover:bg-slate-50">
+            <span class="font-medium text-slate-800">中央社｜浩鼎與諾華簽 ADC 全球授權</span>
+            <i data-lucide="external-link" class="h-3.5 w-3.5 text-slate-400 shrink-0"></i>
+          </a>
+          <a href="https://www.cathaysec.com.tw/cathaysec/News/nContent.aspx?NewsDate=20261127&CSeqNO=E9905635" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between rounded-lg border border-slate-200 p-2.5 hover:bg-slate-50">
+            <span class="font-medium text-slate-800">國泰證券｜鼎晉將解盲浩鼎逆轉漲停</span>
+            <i data-lucide="external-link" class="h-3.5 w-3.5 text-slate-400 shrink-0"></i>
+          </a>
+          <a href="https://today.line.me/tw/v3/article/2D9Lr36" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between rounded-lg border border-slate-200 p-2.5 hover:bg-slate-50">
+            <span class="font-medium text-slate-800">MoneyDJ｜浩鼎 2026 Q3 綜合損益表</span>
+            <i data-lucide="external-link" class="h-3.5 w-3.5 text-slate-400 shrink-0"></i>
+          </a>
+          <a href="https://money.udn.com/money/story/5607/9897032" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between rounded-lg border border-slate-200 p-2.5 hover:bg-slate-50">
+            <span class="font-medium text-slate-800">經濟日報｜浩鼎等 11/24 起停資券</span>
+            <i data-lucide="external-link" class="h-3.5 w-3.5 text-slate-400 shrink-0"></i>
+          </a>
+          <a href="https://www.obipharma.com/zh-hant/what-we-do/pipeline-overview/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between rounded-lg border border-slate-200 p-2.5 hover:bg-slate-50">
+            <span class="font-medium text-slate-800">浩鼎官網｜新藥與 ADC 研發產品線</span>
+            <i data-lucide="external-link" class="h-3.5 w-3.5 text-slate-400 shrink-0"></i>
+          </a>
+          <a href="https://www.wealth.com.tw/articles/e2c51eaa-d70e-43ed-a1f7-e5e5a8c9ff5f" target="_blank" rel="noopener noreferrer" class="flex items-center justify-between rounded-lg border border-slate-200 p-2.5 hover:bg-slate-50">
+            <span class="font-medium text-slate-800">財訊｜潤泰集團接班與生技投資轉向</span>
+            <i data-lucide="external-link" class="h-3.5 w-3.5 text-slate-400 shrink-0"></i>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 6: ACCUMULATED DATABASE ==================== -->
+    <section id="tab-database" class="tab-panel hidden space-y-5">
+      <div class="card-surface p-5 space-y-4">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="database" class="h-4 w-4 text-emerald-600"></i>
+              浩鼎 (4174) 每日自動觀測累積資料庫
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">直接檢視雲端試算表四大分頁之完整累積紀錄；每日 18:30 自動排程寫入後，點選上方「立即同步」即可更新。</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <a href="https://docs.google.com/spreadsheets/d/1Uvmo30_w4Ho8nssF_KyRUrHjUQnAyG1LbCEuu1lQ0Jg/edit" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100">
+              <i data-lucide="external-link" class="h-3.5 w-3.5 text-emerald-600"></i>開啟 Google 試算表
+            </a>
+            <button id="exportDbCsvBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-slate-800">
+              <i data-lucide="download" class="h-3.5 w-3.5"></i>複製此分頁 CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Sub-tabs + Search Filter -->
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3">
+          <div id="dbSubTabs" class="flex flex-wrap gap-1.5">
+            <button type="button" data-db-tab="price" class="db-subtab-btn rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white">
+              每日價量與技術 <span id="dbCntPrice" class="ml-1 rounded bg-white/20 px-1.5 py-0.5 text-[10px]">22</span>
+            </button>
+            <button type="button" data-db-tab="top3" class="db-subtab-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+              三大鎖碼主力累積 <span id="dbCntTop3" class="ml-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px]">3</span>
+            </button>
+            <button type="button" data-db-tab="top20" class="db-subtab-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+              前20大買賣分點紀錄 <span id="dbCntTop20" class="ml-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px]">50</span>
+            </button>
+            <button type="button" data-db-tab="events" class="db-subtab-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+              基本面與事件紀錄 <span id="dbCntEvents" class="ml-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px]">8</span>
+            </button>
+            <button type="button" data-db-tab="tdcc" class="db-subtab-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+              集保股權分散 <span id="dbCntTdcc" class="ml-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px]">9</span>
+            </button>
+          </div>
+          <div class="relative w-full sm:w-64">
+            <input id="dbSearchInput" type="text" placeholder="搜尋日期、分點或關鍵字..." class="w-full rounded-lg border border-slate-300 bg-white pl-3 pr-8 py-1.5 text-xs focus:border-slate-900 focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Optional Summary Banner for Top 3 Brokers Sub-tab -->
+        <div id="dbTop3Summary" class="hidden grid grid-cols-2 gap-2.5 sm:grid-cols-4 rounded-xl bg-slate-50 p-3 border border-slate-200/80 text-xs"></div>
+
+        <!-- Dynamic Data Table -->
+        <div class="overflow-x-auto max-h-[520px] overflow-y-auto rounded-xl border border-slate-200">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead id="dbThead" class="sticky top-0 z-10 bg-slate-50 border-b border-slate-200 text-slate-600"></thead>
+            <tbody id="dbTbody" class="divide-y divide-slate-100 bg-white"></tbody>
+          </table>
+        </div>
+        <div class="flex items-center justify-between text-[11px] text-slate-500">
+          <span id="dbRowSummary">顯示中</span>
+          <span>預設依最新日期由上而下顯示（或依試算表原始順序）</span>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ---------- GROUNDED DATASETS (As of 2026-11-27) ----------
+      let DAILY_SERIES = [
+        { date: '10/30', close: 45.40, vol: 1053 },
+        { date: '11/02', close: 47.10, vol: 611 },
+        { date: '11/03', close: 47.30, vol: 564 },
+        { date: '11/04', close: 46.10, vol: 791 },
+        { date: '11/05', close: 46.95, vol: 1270 },
+        { date: '11/06', close: 48.55, vol: 1838 },
+        { date: '11/09', close: 53.40, vol: 898 },
+        { date: '11/10', close: 55.00, vol: 2729 },
+        { date: '11/11', close: 60.50, vol: 3281 },
+        { date: '11/12', close: 64.90, vol: 5219 },
+        { date: '11/13', close: 64.90, vol: 0 },
+        { date: '11/16', close: 71.30, vol: 409 },
+        { date: '11/17', close: 78.40, vol: 343 },
+        { date: '11/18', close: 77.50, vol: 2800 },
+        { date: '11/19', close: 69.80, vol: 1247 },
+        { date: '11/20', close: 64.00, vol: 935 },
+        { date: '11/23', close: 65.80, vol: 614 },
+        { date: '11/24', close: 67.80, vol: 772 },
+        { date: '11/25', close: 66.20, vol: 1932 },
+        { date: '11/26', close: 59.60, vol: 1268 },
+        { date: '11/27', close: 65.50, vol: 2163 }
+      ];
+
+      const MONTHLY_SERIES = [
+        { month: '2026/07', high: 31.90, low: 24.70, close: 25.10, maxVol: 1359 },
+        { month: '2026/08', high: 27.60, low: 25.25, close: 25.40, maxVol: 803 },
+        { month: '2026/09', high: 39.20, low: 24.30, close: 39.20, maxVol: 3779 },
+        { month: '2026/10', high: 61.00, low: 40.10, close: 45.40, maxVol: 5956 },
+        { month: '2026/11*', high: 83.00, low: 43.00, close: 65.50, maxVol: 5219 }
+      ];
+
+      let INST_WEEK = [
+        { date: '11/23', foreign: -63, trust: 0 },
+        { date: '11/24', foreign: -250, trust: 0 },
+        { date: '11/25', foreign: -495, trust: 0 },
+        { date: '11/26', foreign: -179, trust: 0 },
+        { date: '11/27(推算)', foreign: 6, trust: 157 }
+      ];
+
+      let TDCC_SERIES = [
+        { date: '07/03', whale400: 41.98, whale1000: 35.55, retail10: 23.98, retail50: 42.80, holders: 42533, cnt400: 32, cnt1000: 18 },
+        { date: '08/28', whale400: 40.97, whale1000: 33.67, retail10: 23.81, retail50: 42.20, holders: 42931, cnt400: 30, cnt1000: 16 },
+        { date: '09/24', whale400: 42.47, whale1000: 36.42, retail10: 23.15, retail50: 41.40, holders: 42685, cnt400: 30, cnt1000: 18 },
+        { date: '10/02', whale400: 42.98, whale1000: 37.44, retail10: 23.19, retail50: 40.80, holders: 42551, cnt400: 31, cnt1000: 19 },
+        { date: '10/30', whale400: 42.06, whale1000: 36.54, retail10: 22.61, retail50: 40.30, holders: 42355, cnt400: 29, cnt1000: 17 },
+        { date: '11/06', whale400: 42.54, whale1000: 36.58, retail10: 22.52, retail50: 39.80, holders: 42427, cnt400: 30, cnt1000: 17 },
+        { date: '11/13', whale400: 43.94, whale1000: 36.58, retail10: 22.03, retail50: 38.80, holders: 42262, cnt400: 33, cnt1000: 17 },
+        { date: '11/20', whale400: 43.90, whale1000: 36.57, retail10: 21.68, retail50: 38.49, holders: 41981, cnt400: 33, cnt1000: 17 },
+        { date: '11/27', whale400: 43.06, whale1000: 36.80, retail10: 22.10, retail50: null,  holders: 42156, cnt400: 31, cnt1000: 17 }
+      ];
+
+      const PIPELINE_DATA = [
+        {
+          name: 'Obrion® / GlycOBI® 平台',
+          target: '專一性醣位點 ADC 平台',
+          status: '已授權諾華',
+          badge: 'bg-red-100 text-red-700',
+          category: 'catalyst',
+          detail: '2026/11/13 與諾華簽署全球授權協議，簽約金 3,000 萬美元，總潛在價值逾 20 億美元＋權利金。'
+        },
+        {
+          name: 'OBI-858 (鼎晉生技 7876)',
+          target: '760 kDa 長效型肉毒桿菌素',
+          status: '三期即將解盲',
+          badge: 'bg-indigo-100 text-indigo-800',
+          category: 'catalyst',
+          detail: '台灣兩項三期臨床已完成觀察，市場預期 11 月底至 12/01 法說會前後解盲；目標 2027 Q1 申請藥證。'
+        },
+        {
+          name: 'OBI-902',
+          target: 'TROP2 ADC (GlycOBI 首款)',
+          status: '1/2 期收案中',
+          badge: 'bg-emerald-100 text-emerald-800',
+          category: 'active',
+          detail: '美台積極收案中，已連續獲美國 FDA 膽管癌與胃癌孤兒藥認定（2025/11–12）。'
+        },
+        {
+          name: 'OBI-992',
+          target: 'TROP2 ADC (第一代)',
+          status: '1/2 期追蹤中',
+          badge: 'bg-emerald-100 text-emerald-800',
+          category: 'active',
+          detail: '已達推定第二期建議劑量 (pRP2D) 並停止招募，持續追蹤療效與 PK 數據；獲胃癌孤兒藥認定。'
+        },
+        {
+          name: 'OBI-904',
+          target: 'Nectin-4 ADC (DAR=8)',
+          status: 'IND 準備階段',
+          badge: 'bg-sky-100 text-sky-800',
+          category: 'active',
+          detail: '臨床前靈長類毒性試驗安全性良好，已於 AACR 2025/2026 發表海報。'
+        },
+        {
+          name: 'OBI-201 / OBI-221',
+          target: '雙抗 / 雙藥 ADC',
+          status: '臨床前合作',
+          badge: 'bg-sky-100 text-sky-800',
+          category: 'catalyst',
+          detail: '2026/11/11 董事會通過與關聯企業圓祥生技 (6945) 簽署雙特異性抗體合作開發框架。'
+        },
+        {
+          name: 'OBI-3424',
+          target: 'AKR1C3 前驅小分子',
+          status: 'T-ALL 終止 / 肝癌進行中',
+          badge: 'bg-amber-100 text-amber-800',
+          category: 'active',
+          detail: '2026/02 SWOG 終止 T-ALL/T-LBL 二期；肝癌適應症由中國合作夥伴持續進行 2 期。'
+        },
+        {
+          name: 'OBI-822 / OBI-833',
+          target: 'Globo H 癌症疫苗',
+          status: '已終止研發',
+          badge: 'bg-slate-200 text-slate-600',
+          category: 'terminated',
+          detail: '2025 年 4–5 月陸續中止三期與二期試驗，全面將研發資金轉向 ADC 平台。'
+        }
+      ];
+
+      const CHECKLIST_ITEMS = [
+        { id: 'c1', label: '鼎晉 OBI-858 解盲見報後「開高走低爆量長黑」（利多出盡訊號）', tag: '事件' },
+        { id: 'c2', label: '股價帶量跌破 MA20 月線（61.03 元）且尾盤無法站回', tag: '技術' },
+        { id: 'c3', label: '股價挑戰 78.4–83.0 元前高套牢區出現巨量上影線（>3,000 張）', tag: '價量' },
+        { id: 'c4', label: '外資再度連續賣超逾 3 日，或 11/27 進場投信反手轉賣', tag: '法人' },
+        { id: 'c5', label: '波段鎖碼三主力（國泰-館前、元大-淡水、富邦-青埔）開始明顯倒貨', tag: '主力' },
+        { id: 'c6', label: '集保週報顯示 400 張以上大戶持股比例明顯下滑、散戶回流', tag: '集保' },
+        { id: 'c7', label: '11/27 漲停低點 53.70 元失守（結構轉弱、嚴守停損/停利）', tag: '風控' },
+        { id: 'c8', label: '公告諾華簽約金採分期認列，Q4 淨值確認難回 10 元以上', tag: '基本面' }
+      ];
+
+      // ---------- SAFE STORAGE HELPERS ----------
+      function loadStorage(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+      function saveStorage(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {
+          // ignore sandbox storage restrictions
+        }
+      }
+
+      // ---------- TOAST ----------
+      let toastTimer = null;
+      function showToast(msg) {
+        const el = document.getElementById('toast');
+        const txt = document.getElementById('toastText');
+        if (!el || !txt) return;
+        txt.textContent = msg;
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          el.classList.add('hidden');
+          el.classList.remove('flex');
+        }, 2400);
+      }
+
+      // ---------- TAB SWITCHING ----------
+      let activeTab = 'overview';
+      let priceChartInstance = null;
+      let instChartInstance = null;
+      let tdccChartInstance = null;
+      let currentPriceMode = 'daily';
+
+      function switchTab(tabName) {
+        activeTab = tabName;
+        document.querySelectorAll('.tab-panel').forEach(function (panel) {
+          panel.classList.toggle('hidden', panel.id !== 'tab-' + tabName);
+        });
+        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
+        });
+        if (tabName === 'technicals') {
+          renderPriceChart(currentPriceMode);
+        } else if (tabName === 'chips') {
+          renderChipsCharts();
+        } else if (tabName === 'database') {
+          renderDatabaseTable();
+      refreshAllDynamicViews();
+          refreshAllDynamicViews();
+        }
+      }
+
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          switchTab(btn.getAttribute('data-tab'));
+        });
+      });
+      document.querySelectorAll('[data-goto]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          switchTab(btn.getAttribute('data-goto'));
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      // ---------- EXIT PLANNER CALCULATOR ----------
+      function fmtCurrency(num) {
+        if (!isFinite(num)) return '0 元';
+        const sign = num > 0 ? '+' : '';
+        return sign + Math.round(num).toLocaleString('zh-TW') + ' 元';
+      }
+      function fmtMoneyPlain(num) {
+        if (!isFinite(num)) return '0 元';
+        return Math.round(num).toLocaleString('zh-TW') + ' 元';
+      }
+      function calcNetPnL(lots, buyPrice, sellPrice, includeFees) {
+        const shares = lots * 1000;
+        const grossBuy = shares * buyPrice;
+        const grossSell = shares * sellPrice;
+        if (!includeFees) {
+          return { cost: grossBuy, value: grossSell, pnl: grossSell - grossBuy };
+        }
+        const buyFee = grossBuy * 0.001425;
+        const sellFee = grossSell * 0.001425;
+        const tax = grossSell * 0.003;
+        const totalCost = grossBuy + buyFee;
+        const netProceeds = grossSell - sellFee - tax;
+        return { cost: totalCost, value: netProceeds, pnl: netProceeds - totalCost };
+      }
+
+      function updateCalculator() {
+        const lots = Math.max(0, parseFloat(document.getElementById('inputLots').value) || 0);
+        const costPrice = Math.max(0, parseFloat(document.getElementById('inputCost').value) || 0);
+        const simPrice = Math.max(0, parseFloat(document.getElementById('inputSimPrice').value) || 0);
+        const includeFees = document.getElementById('includeFees').checked;
+
+        const res = calcNetPnL(lots, costPrice, simPrice, includeFees);
+        const roi = res.cost > 0 ? (res.pnl / res.cost) * 100 : 0;
+
+        document.getElementById('outCost').textContent = fmtMoneyPlain(res.cost);
+        document.getElementById('outValue').textContent = fmtMoneyPlain(res.value);
+        const pnlEl = document.getElementById('outPnL');
+        pnlEl.textContent = fmtCurrency(res.pnl) + ' (' + (roi >= 0 ? '+' : '') + roi.toFixed(1) + '%)';
+        pnlEl.className = 'mt-0.5 text-sm sm:text-base font-extrabold tabular-nums ' + (res.pnl >= 0 ? 'tw-up' : 'tw-down');
+
+        // 3 tranches
+        const t1Price = Math.max(0, parseFloat(document.getElementById('t1Price').value) || 0);
+        const t2Price = Math.max(0, parseFloat(document.getElementById('t2Price').value) || 0);
+        const t3Price = Math.max(0, parseFloat(document.getElementById('t3Price').value) || 0);
+        const t1Pct = Math.max(0, parseFloat(document.getElementById('t1Pct').value) || 0);
+        const t2Pct = Math.max(0, parseFloat(document.getElementById('t2Pct').value) || 0);
+        const t3Pct = Math.max(0, parseFloat(document.getElementById('t3Pct').value) || 0);
+
+        const sumPct = t1Pct + t2Pct + t3Pct;
+        const pctWarn = document.getElementById('pctWarning');
+        pctWarn.textContent = '合計：' + sumPct.toFixed(0) + '%' + (Math.abs(sumPct - 100) > 0.1 ? '（建議調整為 100%）' : '');
+        pctWarn.className = 'text-xs font-semibold ' + (Math.abs(sumPct - 100) > 0.1 ? 'text-amber-700' : 'text-emerald-700');
+
+        const tranches = [
+          { idx: 1, price: t1Price, lots: lots * (t1Pct / 100) },
+          { idx: 2, price: t2Price, lots: lots * (t2Pct / 100) },
+          { idx: 3, price: t3Price, lots: lots * (t3Pct / 100) }
+        ];
+
+        let totalSellLots = 0;
+        let totalWeightedPrice = 0;
+        let totalPnL = 0;
+
+        tranches.forEach(function (t) {
+          const r = calcNetPnL(t.lots, costPrice, t.price, includeFees);
+          totalSellLots += t.lots;
+          totalWeightedPrice += t.lots * t.price;
+          totalPnL += r.pnl;
+
+          document.getElementById('t' + t.idx + 'Lots').textContent = t.lots.toFixed(2) + ' 張';
+          const el = document.getElementById('t' + t.idx + 'PnL');
+          el.textContent = fmtCurrency(r.pnl);
+          el.className = 'py-2.5 pl-2 text-right font-bold tabular-nums ' + (r.pnl >= 0 ? 'tw-up' : 'tw-down');
+        });
+
+        const avgSell = totalSellLots > 0 ? totalWeightedPrice / totalSellLots : 0;
+        document.getElementById('avgSellPrice').textContent = avgSell.toFixed(2);
+        document.getElementById('totalSellLots').textContent = totalSellLots.toFixed(2) + ' 張';
+        const totalEl = document.getElementById('totalPlanPnL');
+        totalEl.textContent = fmtCurrency(totalPnL);
+        totalEl.className = 'py-2.5 pl-2 text-right font-extrabold tabular-nums ' + (totalPnL >= 0 ? 'tw-up' : 'tw-down');
+      }
+
+      ['inputLots', 'inputCost', 'inputSimPrice', 'includeFees', 't1Price', 't2Price', 't3Price', 't1Pct', 't2Pct', 't3Pct'].forEach(function (id) {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener('input', updateCalculator);
+      });
+
+      document.querySelectorAll('.preset-price-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.getElementById('inputSimPrice').value = btn.getAttribute('data-price');
+          updateCalculator();
+        });
+      });
+
+      // ---------- DAILY EXIT CHECKLIST ----------
+      const CHECKLIST_KEY = 'obi4174_checklist_v1';
+      let checkedState = loadStorage(CHECKLIST_KEY, {});
+
+      function renderChecklist() {
+        const container = document.getElementById('checklistContainer');
+        container.innerHTML = CHECKLIST_ITEMS.map(function (item) {
+          const isChecked = !!checkedState[item.id];
+          return (
+            '<label class="flex items-start gap-2.5 rounded-lg border p-2.5 cursor-pointer transition-colors ' +
+            (isChecked ? 'border-red-200 bg-red-50/70' : 'border-slate-200 bg-white hover:bg-slate-50') + '">' +
+              '<input type="checkbox" data-check-id="' + item.id + '" ' + (isChecked ? 'checked' : '') + ' class="mt-0.5 h-4 w-4 rounded border-slate-300 text-red-600 focus:ring-red-600" />' +
+              '<span class="flex-1 text-xs leading-snug ' + (isChecked ? 'font-semibold text-red-950' : 'text-slate-700') + '">' +
+                '<span class="mr-1.5 inline-block rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-600">' + item.tag + '</span>' +
+                item.label +
+              '</span>' +
+            '</label>'
+          );
+        }).join('');
+
+        const count = CHECKLIST_ITEMS.filter(function (i) { return !!checkedState[i.id]; }).length;
+        const pct = Math.round((count / CHECKLIST_ITEMS.length) * 100);
+        const badge = document.getElementById('signalBadge');
+        const bar = document.getElementById('signalBar');
+        const advice = document.getElementById('signalAdvice');
+
+        badge.textContent = count + ' / ' + CHECKLIST_ITEMS.length + ' 項警訊';
+        bar.style.width = pct + '%';
+
+        if (count === 0) {
+          badge.className = 'rounded-full bg-emerald-100 px-2.5 py-0.5 text-xs font-bold text-emerald-800';
+          bar.className = 'h-full rounded-full bg-emerald-500 transition-all duration-300';
+          advice.textContent = '目前未勾選下車警訊：維持觀察，可預掛分批停利單等待 12/01 鼎晉解盲前後脈衝。';
+        } else if (count <= 2) {
+          badge.className = 'rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-bold text-amber-800';
+          bar.className = 'h-full rounded-full bg-amber-500 transition-all duration-300';
+          advice.textContent = '輕度警戒：建議開始執行第一批減碼（20%–30%），先將部分獲利落袋並上移防守線。';
+        } else if (count <= 4) {
+          badge.className = 'rounded-full bg-orange-100 px-2.5 py-0.5 text-xs font-bold text-orange-800';
+          bar.className = 'h-full rounded-full bg-orange-500 transition-all duration-300';
+          advice.textContent = '中高度警戒：籌碼或線型已出現反轉跡象，建議減碼過半（50%–70%），嚴控風險。';
+        } else {
+          badge.className = 'rounded-full bg-red-100 px-2.5 py-0.5 text-xs font-bold text-red-700';
+          bar.className = 'h-full rounded-full bg-red-600 transition-all duration-300';
+          advice.textContent = '強烈下車訊號：多項指標同步轉弱或利多出盡，建議果斷清倉或僅留極少數觀察部位。';
+        }
+      }
+
+      document.getElementById('checklistContainer').addEventListener('change', function (e) {
+        const id = e.target.getAttribute('data-check-id');
+        if (!id) return;
+        checkedState[id] = e.target.checked;
+        saveStorage(CHECKLIST_KEY, checkedState);
+        renderChecklist();
+      });
+
+      document.getElementById('resetChecklistBtn').addEventListener('click', function () {
+        checkedState = {};
+        saveStorage(CHECKLIST_KEY, checkedState);
+        renderChecklist();
+        showToast('已重置今日下車檢核表');
+      });
+
+      // ---------- CHARTS ----------
+      function calcMovingAvg(arr, windowSize) {
+        return arr.map(function (_, idx) {
+          if (idx < windowSize - 1) return null;
+          let sum = 0;
+          for (let j = idx - windowSize + 1; j <= idx; j++) sum += arr[j].close;
+          return Number((sum / windowSize).toFixed(2));
+        });
+      }
+
+      function renderPriceChart(mode) {
+        currentPriceMode = mode;
+        const canvas = document.getElementById('priceChart');
+        if (!canvas || typeof Chart === 'undefined') return;
+        if (priceChartInstance) {
+          priceChartInstance.destroy();
+          priceChartInstance = null;
+        }
+
+        if (mode === 'daily') {
+          const labels = DAILY_SERIES.map(function (d) { return d.date; });
+          const closes = DAILY_SERIES.map(function (d) { return d.close; });
+          const vols = DAILY_SERIES.map(function (d) { return d.vol; });
+          const ma5 = calcMovingAvg(DAILY_SERIES, 5);
+
+          priceChartInstance = new Chart(canvas, {
+            data: {
+              labels: labels,
+              datasets: [
+                {
+                  type: 'line',
+                  label: '收盤價 (元)',
+                  data: closes,
+                  borderColor: '#dc2626',
+                  backgroundColor: 'rgba(220, 38, 38, 0.08)',
+                  borderWidth: 2.5,
+                  pointRadius: 3,
+                  pointBackgroundColor: '#dc2626',
+                  tension: 0.15,
+                  fill: true,
+                  yAxisID: 'yPrice'
+                },
+                {
+                  type: 'line',
+                  label: 'MA5 (5日線)',
+                  data: ma5,
+                  borderColor: '#2563eb',
+                  borderWidth: 1.5,
+                  borderDash: [4, 3],
+                  pointRadius: 0,
+                  tension: 0.2,
+                  yAxisID: 'yPrice'
+                },
+                {
+                  type: 'bar',
+                  label: '成交量 (張)',
+                  data: vols,
+                  backgroundColor: 'rgba(148, 163, 184, 0.45)',
+                  borderRadius: 3,
+                  yAxisID: 'yVol'
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: 'index', intersect: false },
+              plugins: {
+                legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } }
+              },
+              scales: {
+                yPrice: {
+                  type: 'linear',
+                  position: 'left',
+                  min: 40,
+                  max: 86,
+                  grid: { color: '#f1f5f9' },
+                  ticks: { font: { size: 11 } }
+                },
+                yVol: {
+                  type: 'linear',
+                  position: 'right',
+                  min: 0,
+                  max: 12000,
+                  grid: { drawOnChartArea: false },
+                  ticks: { font: { size: 10 }, callback: function (v) { return v <= 6000 ? v + '張' : ''; } }
+                },
+                x: { grid: { display: false }, ticks: { font: { size: 10 } } }
+              }
+            }
+          });
+        } else {
+          const labels = MONTHLY_SERIES.map(function (d) { return d.month; });
+          priceChartInstance = new Chart(canvas, {
+            type: 'bar',
+            data: {
+              labels: labels,
+              datasets: [
+                {
+                  type: 'line',
+                  label: '月最高 (元)',
+                  data: MONTHLY_SERIES.map(function (d) { return d.high; }),
+                  borderColor: '#dc2626',
+                  borderWidth: 2,
+                  pointRadius: 4,
+                  tension: 0.15
+                },
+                {
+                  type: 'line',
+                  label: '月收盤 (元)',
+                  data: MONTHLY_SERIES.map(function (d) { return d.close; }),
+                  borderColor: '#0f172a',
+                  borderWidth: 2.5,
+                  pointRadius: 4,
+                  tension: 0.15
+                },
+                {
+                  type: 'line',
+                  label: '月最低 (元)',
+                  data: MONTHLY_SERIES.map(function (d) { return d.low; }),
+                  borderColor: '#16a34a',
+                  borderWidth: 2,
+                  borderDash: [4, 4],
+                  pointRadius: 3,
+                  tension: 0.15
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              interaction: { mode: 'index', intersect: false },
+              plugins: {
+                legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } }
+              },
+              scales: {
+                y: { min: 20, max: 90, grid: { color: '#f1f5f9' }, ticks: { font: { size: 11 } } },
+                x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+              }
+            }
+          });
+        }
+      }
+
+      document.querySelectorAll('.chart-mode-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const mode = btn.getAttribute('data-chart-mode');
+          document.querySelectorAll('.chart-mode-btn').forEach(function (b) {
+            const active = b.getAttribute('data-chart-mode') === mode;
+            b.className = active
+              ? 'chart-mode-btn rounded-md bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 shadow-sm'
+              : 'chart-mode-btn rounded-md px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900';
+          });
+          renderPriceChart(mode);
+        });
+      });
+
+      function renderChipsCharts() {
+        if (typeof Chart === 'undefined') return;
+        const instCanvas = document.getElementById('instChart');
+        if (instCanvas && !instChartInstance) {
+          instChartInstance = new Chart(instCanvas, {
+            type: 'bar',
+            data: {
+              labels: INST_WEEK.map(function (d) { return d.date; }),
+              datasets: [
+                {
+                  label: '外資 (張)',
+                  data: INST_WEEK.map(function (d) { return d.foreign; }),
+                  backgroundColor: INST_WEEK.map(function (d) { return d.foreign >= 0 ? '#dc2626' : '#16a34a'; }),
+                  borderRadius: 4
+                },
+                {
+                  label: '投信 (張)',
+                  data: INST_WEEK.map(function (d) { return d.trust; }),
+                  backgroundColor: '#f59e0b',
+                  borderRadius: 4
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } } },
+              scales: {
+                y: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 11 } } },
+                x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+              }
+            }
+          });
+        }
+
+        const tdccCanvas = document.getElementById('tdccChart');
+        if (tdccCanvas && !tdccChartInstance) {
+          tdccChartInstance = new Chart(tdccCanvas, {
+            type: 'line',
+            data: {
+              labels: TDCC_SERIES.map(function (d) { return d.date; }),
+              datasets: [
+                {
+                  label: '400 張以上大戶 (%)',
+                  data: TDCC_SERIES.map(function (d) { return d.whale400; }),
+                  borderColor: '#dc2626',
+                  backgroundColor: 'rgba(220, 38, 38, 0.08)',
+                  borderWidth: 2.5,
+                  pointRadius: 3.5,
+                  tension: 0.2
+                },
+                {
+                  label: '1,000 張以上大戶 (%)',
+                  data: TDCC_SERIES.map(function (d) { return d.whale1000; }),
+                  borderColor: '#2563eb',
+                  borderWidth: 2,
+                  pointRadius: 3,
+                  tension: 0.2
+                },
+                {
+                  label: '10 張以下散戶 (%)',
+                  data: TDCC_SERIES.map(function (d) { return d.retail10; }),
+                  borderColor: '#16a34a',
+                  borderWidth: 2,
+                  borderDash: [4, 3],
+                  pointRadius: 3,
+                  tension: 0.2
+                }
+              ]
+            },
+            options: {
+              responsive: true,
+              maintainAspectRatio: false,
+              plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } } },
+              scales: {
+                y: { min: 18, max: 48, grid: { color: '#f1f5f9' }, ticks: { font: { size: 11 }, callback: function (v) { return v + '%'; } } },
+                x: { grid: { display: false }, ticks: { font: { size: 11 } } }
+              }
+            }
+          });
+        }
+      }
+
+      // ---------- PIPELINE FILTER ----------
+      function renderPipeline(filter) {
+        const tbody = document.getElementById('pipelineTbody');
+        const rows = PIPELINE_DATA.filter(function (p) {
+          return filter === 'all' || p.category === filter;
+        });
+        tbody.innerHTML = rows.map(function (p) {
+          return (
+            '<tr>' +
+              '<td class="py-2.5 pr-3 font-bold text-slate-900 whitespace-nowrap">' + p.name + '</td>' +
+              '<td class="py-2.5 px-2 text-slate-600">' + p.target + '</td>' +
+              '<td class="py-2.5 px-2 whitespace-nowrap"><span class="rounded-full px-2 py-0.5 text-[11px] font-bold ' + p.badge + '">' + p.status + '</span></td>' +
+              '<td class="py-2.5 pl-2 text-slate-600 leading-relaxed">' + p.detail + '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      document.getElementById('pipelineFilters').addEventListener('click', function (e) {
+        const btn = e.target.closest('.pipe-filter-btn');
+        if (!btn) return;
+        const filter = btn.getAttribute('data-filter');
+        document.querySelectorAll('.pipe-filter-btn').forEach(function (b) {
+          const active = b.getAttribute('data-filter') === filter;
+          b.className = active
+            ? 'pipe-filter-btn rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white'
+            : 'pipe-filter-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50';
+        });
+        renderPipeline(filter);
+      });
+
+      // ---------- DAILY OBSERVATION LOG ----------
+      const LOG_KEY = 'obi4174_daily_log_v1';
+      let dailyLogs = loadStorage(LOG_KEY, [
+        {
+          id: 'seed-1',
+          date: '2026-11-27',
+          close: '65.50',
+          inst: '外資+6 / 投信+157 (推算)',
+          note: '早盤跌停 53.70 急拉漲停 65.50，振幅 19.8%。鎖定下週 11/30–12/01 鼎晉解盲與法說會，預備於 68.6–72.9 執行第一批減碼。'
+        }
+      ]);
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderLogs() {
+        const tbody = document.getElementById('logTbody');
+        if (!dailyLogs.length) {
+          tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-slate-400">尚無觀測紀錄，請由上方表單新增今日紀錄。</td></tr>';
+          return;
+        }
+        tbody.innerHTML = dailyLogs.map(function (item) {
+          return (
+            '<tr>' +
+              '<td class="py-2.5 pr-2 font-semibold tabular-nums text-slate-800 whitespace-nowrap">' + escapeHtml(item.date) + '</td>' +
+              '<td class="py-2.5 px-2 text-right font-bold tabular-nums text-slate-900 whitespace-nowrap">' + escapeHtml(item.close) + ' 元</td>' +
+              '<td class="py-2.5 px-2 text-slate-600 whitespace-nowrap">' + escapeHtml(item.inst || '—') + '</td>' +
+              '<td class="py-2.5 px-2 text-slate-700 leading-relaxed">' + escapeHtml(item.note) + '</td>' +
+              '<td class="py-2.5 pl-2 text-right"><button type="button" data-del-log="' + escapeHtml(item.id) + '" class="text-slate-400 hover:text-red-600 text-xs font-medium">刪除</button></td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      document.getElementById('logForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const date = document.getElementById('logDate').value;
+        const close = document.getElementById('logClose').value;
+        const inst = document.getElementById('logInst').value.trim();
+        const note = document.getElementById('logNote').value.trim();
+        if (!date || !close || !note) return;
+
+        dailyLogs.unshift({
+          id: 'log-' + Date.now(),
+          date: date,
+          close: parseFloat(close).toFixed(2),
+          inst: inst || '—',
+          note: note
+        });
+        saveStorage(LOG_KEY, dailyLogs);
+        renderBrokerTracker();
+      renderLogs();
+        document.getElementById('logNote').value = '';
+        showToast('已新增每日觀測紀錄');
+      });
+
+      document.getElementById('logTbody').addEventListener('click', function (e) {
+        const delId = e.target.getAttribute('data-del-log');
+        if (!delId) return;
+        dailyLogs = dailyLogs.filter(function (item) { return item.id !== delId; });
+        saveStorage(LOG_KEY, dailyLogs);
+        renderLogs();
+        showToast('已刪除該筆紀錄');
+      });
+
+      document.getElementById('exportLogBtn').addEventListener('click', function () {
+        const payload = JSON.stringify(dailyLogs, null, 2);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(payload).then(function () {
+            showToast('已複製日誌 JSON 至剪貼簿');
+          }).catch(function () {
+            fallbackCopy(payload);
+          });
+        } else {
+          fallbackCopy(payload);
+        }
+      });
+
+      function fallbackCopy(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('已複製日誌 JSON 至剪貼簿');
+        } catch (err) {
+          showToast('複製失敗，請手動選取紀錄');
+        }
+        document.body.removeChild(ta);
+      }
+
+      // ---------- TOP 3 KEY BROKERS DAILY TRACKER ----------
+      const TOP3_BASE = [
+        { key: 'cathay', name: '國泰-館前', rank: '#1 主力', base: 1660, shareTop10: '25.0%' },
+        { key: 'yuanta', name: '元大-淡水', rank: '#2 主力', base: 1178, shareTop10: '17.7%' },
+        { key: 'fubon',  name: '富邦-青埔', rank: '#3 主力', base: 987,  shareTop10: '14.9%' }
+      ];
+      const BROKER_KEY = 'obi4174_top3_brokers_v1';
+      let brokerHistory = loadStorage(BROKER_KEY, []);
+
+      function fmtDelta(n) {
+        if (n > 0) return '<span class="tw-up font-bold">+' + n.toLocaleString('zh-TW') + '</span>';
+        if (n < 0) return '<span class="tw-down font-bold">' + n.toLocaleString('zh-TW') + '</span>';
+        return '<span class="text-slate-400">0</span>';
+      }
+
+      function renderBrokerTracker() {
+        const totals = { cathay: 0, yuanta: 0, fubon: 0 };
+        brokerHistory.forEach(function (row) {
+          totals.cathay += Number(row.cathay) || 0;
+          totals.yuanta += Number(row.yuanta) || 0;
+          totals.fubon  += Number(row.fubon)  || 0;
+        });
+
+        let totalBase = 0;
+        let totalCurrent = 0;
+
+        const grid = document.getElementById('top3CardsGrid');
+        grid.innerHTML = TOP3_BASE.map(function (b) {
+          const delta = totals[b.key];
+          const current = Math.max(0, b.base + delta);
+          totalBase += b.base;
+          totalCurrent += current;
+
+          const soldQty = delta < 0 ? Math.abs(delta) : 0;
+          const soldPct = b.base > 0 ? Math.min(100, (soldQty / b.base) * 100) : 0;
+          const remainPct = Math.max(0, Math.min(100, (current / b.base) * 100));
+
+          let statusText = '鎖碼未賣';
+          let statusCls = 'bg-red-50 text-red-700';
+          let barCls = 'bg-red-500';
+          if (delta > 0) {
+            statusText = '持續加碼 +' + delta;
+            statusCls = 'bg-red-100 text-red-800';
+            barCls = 'bg-red-600';
+          } else if (soldPct >= 30) {
+            statusText = '大幅出貨 (-' + soldPct.toFixed(1) + '%)';
+            statusCls = 'bg-emerald-100 text-emerald-800';
+            barCls = 'bg-emerald-600';
+          } else if (soldPct >= 10) {
+            statusText = '開始倒貨 (-' + soldPct.toFixed(1) + '%)';
+            statusCls = 'bg-amber-100 text-amber-800';
+            barCls = 'bg-amber-500';
+          } else if (soldPct > 0) {
+            statusText = '小幅調節 (-' + soldPct.toFixed(1) + '%)';
+            statusCls = 'bg-amber-50 text-amber-700';
+            barCls = 'bg-amber-400';
+          }
+
+          return (
+            '<div class="rounded-xl border border-slate-200 bg-white p-3.5 space-y-2">' +
+              '<div class="flex items-center justify-between gap-2">' +
+                '<div>' +
+                  '<span class="text-[10px] font-bold text-slate-400 uppercase">' + b.rank + '｜佔Top10 ' + b.shareTop10 + '</span>' +
+                  '<div class="text-sm font-extrabold text-slate-900">' + b.name + '</div>' +
+                '</div>' +
+                '<span class="rounded-full px-2 py-0.5 text-[11px] font-bold ' + statusCls + '">' + statusText + '</span>' +
+              '</div>' +
+              '<div class="flex items-baseline justify-between text-xs">' +
+                '<span class="text-slate-500">推估剩餘庫存</span>' +
+                '<span class="text-lg font-extrabold text-slate-900 tabular-nums">' + current.toLocaleString('zh-TW') + ' <span class="text-xs font-medium text-slate-500">張</span></span>' +
+              '</div>' +
+              '<div class="h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">' +
+                '<div class="h-full rounded-full ' + barCls + ' transition-all" style="width: ' + remainPct.toFixed(1) + '%"></div>' +
+              '</div>' +
+              '<div class="flex justify-between text-[11px] text-slate-500 tabular-nums">' +
+                '<span>60日基準：' + b.base.toLocaleString('zh-TW') + ' 張</span>' +
+                '<span>後續累計：' + fmtDelta(delta) + ' 張</span>' +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+
+        // Overall badge
+        const totalDelta = totals.cathay + totals.yuanta + totals.fubon;
+        const overallSoldPct = totalDelta < 0 ? (Math.abs(totalDelta) / totalBase) * 100 : 0;
+        const badge = document.getElementById('top3StatusBadge');
+        if (totalDelta > 0) {
+          badge.textContent = '三主力持續加碼 (+' + totalDelta + ' 張)';
+          badge.className = 'rounded-full bg-red-100 px-2.5 py-1 text-xs font-bold text-red-800';
+        } else if (overallSoldPct >= 20) {
+          badge.textContent = '警訊：三主力已倒貨 ' + overallSoldPct.toFixed(1) + '%';
+          badge.className = 'rounded-full bg-emerald-100 px-2.5 py-1 text-xs font-bold text-emerald-800';
+        } else if (overallSoldPct > 0) {
+          badge.textContent = '留意：三主力調節 ' + overallSoldPct.toFixed(1) + '% (' + totalDelta + ' 張)';
+          badge.className = 'rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800';
+        } else {
+          badge.textContent = '三主力鎖碼中（合計 ' + totalCurrent.toLocaleString('zh-TW') + ' 張）';
+          badge.className = 'rounded-full bg-red-50 px-2.5 py-1 text-xs font-bold text-red-700';
+        }
+
+        // History table
+        const tbody = document.getElementById('brokerTrackTbody');
+        if (!brokerHistory.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="py-3 text-center text-slate-400">尚未登錄 11/25 後的新增進出，收盤後可於上方輸入當日買賣超張數（賣超請輸入負數）。</td></tr>';
+          return;
+        }
+        tbody.innerHTML = brokerHistory.map(function (row) {
+          const sum = (Number(row.cathay) || 0) + (Number(row.yuanta) || 0) + (Number(row.fubon) || 0);
+          return (
+            '<tr>' +
+              '<td class="py-2 pr-2 font-semibold tabular-nums text-slate-800">' + escapeHtml(row.date) + '</td>' +
+              '<td class="py-2 px-2 text-right tabular-nums">' + fmtDelta(Number(row.cathay) || 0) + '</td>' +
+              '<td class="py-2 px-2 text-right tabular-nums">' + fmtDelta(Number(row.yuanta) || 0) + '</td>' +
+              '<td class="py-2 px-2 text-right tabular-nums">' + fmtDelta(Number(row.fubon) || 0) + '</td>' +
+              '<td class="py-2 px-2 text-right tabular-nums">' + fmtDelta(sum) + '</td>' +
+              '<td class="py-2 pl-2 text-right"><button type="button" data-del-bt="' + escapeHtml(row.id) + '" class="text-slate-400 hover:text-red-600 text-xs">刪除</button></td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      document.getElementById('brokerTrackForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const date = document.getElementById('btDate').value;
+        const cathay = parseInt(document.getElementById('btCathay').value, 10) || 0;
+        const yuanta = parseInt(document.getElementById('btYuanta').value, 10) || 0;
+        const fubon = parseInt(document.getElementById('btFubon').value, 10) || 0;
+        if (!date) return;
+
+        brokerHistory.unshift({
+          id: 'bt-' + Date.now(),
+          date: date,
+          cathay: cathay,
+          yuanta: yuanta,
+          fubon: fubon
+        });
+        saveStorage(BROKER_KEY, brokerHistory);
+        renderBrokerTracker();
+        document.getElementById('btCathay').value = '0';
+        document.getElementById('btYuanta').value = '0';
+        document.getElementById('btFubon').value = '0';
+        showToast('已更新三主力分點當日進出');
+      });
+
+      document.getElementById('brokerTrackTbody').addEventListener('click', function (e) {
+        const delId = e.target.getAttribute('data-del-bt');
+        if (!delId) return;
+        brokerHistory = brokerHistory.filter(function (r) { return r.id !== delId; });
+        saveStorage(BROKER_KEY, brokerHistory);
+        renderBrokerTracker();
+        showToast('已刪除該筆分點紀錄');
+      });
+
+      document.getElementById('resetBrokerTrackBtn').addEventListener('click', function () {
+        brokerHistory = [];
+        saveStorage(BROKER_KEY, brokerHistory);
+        renderBrokerTracker();
+        showToast('已重置三主力後續異動');
+      });
+
+      // ---------- TOP 20 BROKERS DATA & RENDERER ----------
+      let TOP20_RECORDS = [
+        { date: '2026-11-25', span: '60日累計', dir: '買超', rank: 1, broker: '國泰-館前', qty: 1660, note: '重點鎖碼主力 #1' },
+        { date: '2026-11-25', span: '60日累計', dir: '買超', rank: 2, broker: '元大-淡水', qty: 1178, note: '重點鎖碼主力 #2' },
+        { date: '2026-11-25', span: '60日累計', dir: '買超', rank: 3, broker: '富邦-青埔', qty: 987,  note: '重點鎖碼主力 #3' },
+        { date: '2026-11-25', span: '60日累計', dir: '買超', rank: 4, broker: '臺銀-金山', qty: 742,  note: '波段買超' },
+        { date: '2026-11-25', span: '60日累計', dir: '買超', rank: 5, broker: '福邦',      qty: 405,  note: '波段買超' },
+        { date: '2026-11-25', span: '60日累計', dir: '買超', rank: 6, broker: '統一-敦南', qty: 369,  note: '波段買超' },
+        { date: '2026-11-25', span: '60日累計', dir: '買超', rank: 7, broker: '永豐金-內湖', qty: 346, note: '波段買超' },
+        { date: '2026-11-25', span: '60日累計', dir: '買超', rank: 8, broker: '富邦-三峽', qty: 333,  note: '波段買超' },
+        { date: '2026-11-25', span: '60日累計', dir: '買超', rank: 9, broker: '摩根大通',  qty: 317,  note: '外資分點' },
+        { date: '2026-11-25', span: '60日累計', dir: '買超', rank: 10, broker: '統一-仁愛', qty: 307, note: 'Top10總買超 6,644 張' },
+        { date: '2026-11-25', span: '60日累計', dir: '賣超', rank: 1, broker: '新加坡商瑞銀', qty: -2055, note: '第一大空方/避險分點' },
+        { date: '2026-11-25', span: '60日累計', dir: '賣超', rank: 2, broker: '兆豐-南門', qty: -447, note: '波段賣超' },
+        { date: '2026-11-25', span: '60日累計', dir: '賣超', rank: 3, broker: '玉山',      qty: -329, note: '波段賣超' },
+        { date: '2026-11-25', span: '60日累計', dir: '賣超', rank: 4, broker: '美好-蘆洲', qty: -261, note: '波段賣超' },
+        { date: '2026-11-25', span: '60日累計', dir: '賣超', rank: 5, broker: '國泰-敦南', qty: -239, note: '波段賣超' },
+        { date: '2026-11-25', span: '60日累計', dir: '賣超', rank: 6, broker: '福勝',      qty: -237, note: '波段賣超' },
+        { date: '2026-11-25', span: '60日累計', dir: '賣超', rank: 7, broker: '美好-富順', qty: -223, note: '波段賣超' },
+        { date: '2026-11-25', span: '60日累計', dir: '賣超', rank: 8, broker: '凱基-三多', qty: -220, note: '波段賣超' },
+        { date: '2026-11-25', span: '60日累計', dir: '賣超', rank: 9, broker: '凱基-員林', qty: -183, note: '波段賣超' },
+        { date: '2026-11-25', span: '60日累計', dir: '賣超', rank: 10, broker: '群益金鼎-新竹', qty: -172, note: 'Top10總賣超 4,366 張' }
+      ];
+      let currentTop20Filter = 'all';
+
+      function renderTop20(filter) {
+        currentTop20Filter = filter;
+        const tbody = document.getElementById('top20Tbody');
+        if (!tbody) return;
+        const rows = TOP20_RECORDS.filter(function (r) {
+          return filter === 'all' || r.dir === filter;
+        });
+        tbody.innerHTML = rows.map(function (r) {
+          const isBuy = r.dir === '買超' || Number(r.qty) > 0;
+          const highlight = (r.broker === '國泰-館前' || r.broker === '元大-淡水' || r.broker === '富邦-青埔') ? 'bg-red-50/50' : '';
+          return (
+            '<tr class="' + highlight + '">' +
+              '<td class="py-2 pr-2 tabular-nums text-slate-600 whitespace-nowrap">' + escapeHtml(r.date) + '</td>' +
+              '<td class="py-2 px-2 text-slate-500 whitespace-nowrap">' + escapeHtml(r.span) + '</td>' +
+              '<td class="py-2 px-2 whitespace-nowrap"><span class="rounded px-1.5 py-0.5 text-[10px] font-bold ' + (isBuy ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700') + '">' + escapeHtml(r.dir) + '</span></td>' +
+              '<td class="py-2 px-2 text-right tabular-nums text-slate-500">' + escapeHtml(r.rank) + '</td>' +
+              '<td class="py-2 px-2 font-bold text-slate-900 whitespace-nowrap">' + escapeHtml(r.broker) + '</td>' +
+              '<td class="py-2 px-2 text-right font-bold tabular-nums ' + (Number(r.qty) >= 0 ? 'tw-up' : 'tw-down') + '">' + (Number(r.qty) > 0 ? '+' : '') + Number(r.qty).toLocaleString('zh-TW') + '</td>' +
+              '<td class="py-2 pl-2 text-slate-600">' + escapeHtml(r.note || '') + '</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+
+      document.getElementById('top20Filters').addEventListener('click', function (e) {
+        const btn = e.target.closest('.t20-filter-btn');
+        if (!btn) return;
+        const f = btn.getAttribute('data-t20');
+        document.querySelectorAll('.t20-filter-btn').forEach(function (b) {
+          const active = b.getAttribute('data-t20') === f;
+          b.className = active
+            ? 't20-filter-btn rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white'
+            : 't20-filter-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50';
+        });
+        renderTop20(f);
+      });
+
+      // ---------- ACCUMULATED DATABASE (4 SHEETS VIEWER) ----------
+      const DB_TABLES = {
+        price: {
+          headers: ['日期', '開盤', '最高', '最低', '收盤', '漲跌', '漲跌幅(%)', '成交量(張)', '外資(張)', '投信(張)', '融資餘額(張)', '警訊分數', '關鍵備註', '來源'],
+          rows: [
+            ['2026-11-30', '65.50', '65.50', '65.50', '65.50', '0.00', '0.00%', '0', '0', '0', '1,935', '0', '暫停交易一日(下午4時公布子公司鼎晉OBI-858三期解盲成功p<0.001)；12/1起恢復交易', 'https://money.udn.com/money/story/5612/9911295?from=edn_newest_index'],
+            ['2026-11-27', '55.10', '65.50', '53.70', '65.50', '+5.90', '+9.90%', '2,197', '+6', '+157', '1,935', '0', '早盤跌停53.7拉漲停65.5(振幅19.8%)；外資+6、投信+157；融資續減48張至1,935張；集保400張以上大戶回落至43.06%', 'https://goodinfo.tw/tw/StockDetail.asp?STOCK_ID=4174'],
+            ['2026-11-26', '64.00', '64.30', '59.60', '59.60', '-6.60', '-9.97%', '1,268', '-179', '0', '1,983', '3', '跌停鎖死微破月線；外資連4賣；融資連減8日', 'https://goodinfo.tw/tw/ShowK_Chart.asp?STOCK_ID=4174&CHT_CAT=DATE'],
+            ['2026-11-25', '70.90', '72.90', '64.00', '66.20', '-1.60', '-2.36%', '1,932', '-495', '0', '', '2', '處置結束首日震幅13.1%；外資賣超495張', 'https://goodinfo.tw/tw/ShowK_Chart.asp?STOCK_ID=4174&CHT_CAT=DATE'],
+            ['2026-11-24', '71.30', '71.40', '67.30', '67.80', '+2.00', '+3.04%', '772', '-250', '0', '', '1', '暫停資券生效日；處置最後一日', 'https://goodinfo.tw/tw/ShowK_Chart.asp?STOCK_ID=4174&CHT_CAT=DATE'],
+            ['2026-11-23', '63.40', '65.80', '62.70', '65.80', '+1.80', '+2.81%', '614', '-63', '0', '', '1', '盤後公告因Q3淨值9.23元自11/24起停資券', 'https://money.udn.com/money/story/5607/9897032'],
+            ['2026-11-20', '64.00', '66.60', '62.90', '64.00', '-5.80', '-8.31%', '935', '+106', '0', '', '1', '跌破短均線', 'https://goodinfo.tw/tw/ShowK_Chart.asp?STOCK_ID=4174&CHT_CAT=DATE'],
+            ['2026-11-19', '77.20', '78.80', '69.80', '69.80', '-7.70', '-9.94%', '1,247', '-52', '0', '', '1', '高檔反轉殺跌停', 'https://goodinfo.tw/tw/ShowK_Chart.asp?STOCK_ID=4174&CHT_CAT=DATE'],
+            ['2026-11-18', '83.00', '83.00', '74.00', '77.50', '-0.90', '-1.15%', '2,800', '-402', '0', '', '1', '處置首日創52週高83元後爆量收黑', 'https://goodinfo.tw/tw/ShowK_Chart.asp?STOCK_ID=4174&CHT_CAT=DATE'],
+            ['2026-11-17', '78.40', '78.40', '78.40', '78.40', '+7.10', '+9.96%', '343', '-11', '0', '', '0', '跳空一字漲停；盤後公告11/18起處置', 'https://goodinfo.tw/tw/ShowK_Chart.asp?STOCK_ID=4174&CHT_CAT=DATE'],
+            ['2026-11-16', '71.30', '71.30', '71.30', '71.30', '+6.40', '+9.86%', '409', '-19', '0', '2,358', '0', '諾華授權後復牌跳空一字漲停', 'https://goodinfo.tw/tw/ShowK_Chart.asp?STOCK_ID=4174&CHT_CAT=DATE'],
+            ['2026-11-13', '64.90', '64.90', '64.90', '64.90', '0.00', '0.00%', '0', '0', '0', '', '0', '暫停交易一日(公告諾華20億美元ADC授權)', 'https://www.cna.com.tw/news/afe/202611130234.aspx'],
+            ['2026-11-12', '62.20', '66.50', '60.10', '64.90', '+4.40', '+7.27%', '5,219', '+524', '0', '', '0', '停牌前爆量長紅', 'https://goodinfo.tw/tw/ShowK_Chart.asp?STOCK_ID=4174&CHT_CAT=DATE'],
+            ['2026-11-11', '55.10', '60.50', '55.10', '60.50', '+5.50', '+10.00%', '3,281', '+539', '0', '2,541', '0', '漲停突破10月高點；融資創波段高峰', 'https://goodinfo.tw/tw/ShowK_Chart.asp?STOCK_ID=4174&CHT_CAT=DATE'],
+            ['2026-11-10', '55.00', '58.60', '55.00', '55.00', '+1.60', '+3.00%', '2,729', '+368', '0', '', '0', '跳空放量續漲', 'https://goodinfo.tw/tw/ShowK_Chart.asp?STOCK_ID=4174&CHT_CAT=DATE'],
+            ['2026-11-09', '49.45', '53.40', '49.00', '53.40', '+4.85', '+9.99%', '898', '-32', '0', '', '0', '漲停啟動第二波主升段', 'https://goodinfo.tw/tw/ShowK_Chart.asp?STOCK_ID=4174&CHT_CAT=DATE'],
+            ['2026-11-06', '44.35', '49.85', '43.00', '48.55', '+1.60', '+3.41%', '1,838', '+22', '0', '', '0', '回測43元低點拉長下影線', 'https://goodinfo.tw/tw/ShowK_Chart.asp?STOCK_ID=4174&CHT_CAT=DATE'],
+            ['2026-11-05', '47.40', '50.30', '45.90', '46.95', '+0.85', '+1.84%', '1,270', '-221', '0', '', '0', '整理築底', 'https://goodinfo.tw/tw/ShowK_Chart.asp?STOCK_ID=4174&CHT_CAT=DATE'],
+            ['2026-11-04', '48.15', '48.95', '45.00', '46.10', '-1.20', '-2.54%', '791', '-76', '0', '', '0', '整理築底', 'https://goodinfo.tw/tw/ShowK_Chart.asp?STOCK_ID=4174&CHT_CAT=DATE'],
+            ['2026-11-03', '46.75', '48.25', '46.05', '47.30', '+0.20', '+0.42%', '564', '-25', '0', '', '0', '縮量整理', 'https://goodinfo.tw/tw/ShowK_Chart.asp?STOCK_ID=4174&CHT_CAT=DATE'],
+            ['2026-11-02', '45.40', '48.05', '45.40', '47.10', '+1.70', '+3.74%', '611', '+3', '0', '', '0', '11月首日反彈', 'https://goodinfo.tw/tw/ShowK_Chart.asp?STOCK_ID=4174&CHT_CAT=DATE'],
+            ['2026-10-30', '47.60', '48.25', '45.00', '45.40', '-3.10', '-6.39%', '1,053', '+238', '0', '', '0', '10月底回測低點', 'https://goodinfo.tw/tw/ShowK_Chart.asp?STOCK_ID=4174&CHT_CAT=DATE']
+          ]
+        },
+        top3: {
+          headers: ['日期', '國泰-館前(張)', '元大-淡水(張)', '富邦-青埔(張)', '三主力合計(張)', '第一大賣超-瑞銀(張)', '備註', '來源'],
+          rows: [
+            ['2026-11-30', '0', '0', '0', '0', '0', '11/30因重大訊息(鼎晉OBI-858三期解盲成功)暫停交易一日，無成交與分點異動', 'https://www.tpex.org.tw/zh-tw/about/company/press/detail.html?23204'],
+            ['2026-11-27', '0', '0', '0', '0', '-60', '11/27漲停當日三主力均未進前15大買賣超(維持鎖碼)；國泰證券總公司買超+157張(投信)；瑞銀賣超-60張', 'https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_4174.djhtm'],
+            ['2026-11-25 (60日基準)', '+1,660', '+1,178', '+987', '+3,825', '-2,055', '60日分點日報基準(含鉅額交易；佔Top10買超57.6%)', '2683.png']
+          ]
+        },
+        top20: {
+          headers: ['日期', '統計區間', '方向', '排名', '券商分點', '買賣超(張)', '備註', '來源'],
+          rows: [
+            ['2026-11-27', '單日(11/30停牌)', '買超', '1', '國泰證券', '+157', '買進157/賣出0(對應投信買超+157張；佔成交7.15%)', 'https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_4174.djhtm'],
+            ['2026-11-27', '單日(11/30停牌)', '買超', '2', '凱基-台北', '+137', '買進188/賣出51(隔日沖/短線主力回補；佔成交6.24%)', 'https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_4174.djhtm'],
+            ['2026-11-27', '單日(11/30停牌)', '買超', '3', '華南永昌-南京', '+132', '買進133/賣出1(新進急拉買盤；佔成交6.01%)', 'https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_4174.djhtm'],
+            ['2026-11-27', '單日(11/30停牌)', '買超', '4', '凱基', '+112', '買進112/賣出0(佔成交5.10%)', 'https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_4174.djhtm'],
+            ['2026-11-27', '單日(11/30停牌)', '買超', '5', '元大-松江', '+99', '買進102/賣出3(佔成交4.51%)', 'https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_4174.djhtm'],
+            ['2026-11-27', '單日(11/30停牌)', '買超', '6', '華南永昌', '+59', '買進78/賣出19(佔成交2.69%)', 'https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_4174.djhtm'],
+            ['2026-11-27', '單日(11/30停牌)', '買超', '7', '群益金鼎', '+56', '買進57/賣出1(佔成交2.55%)', 'https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_4174.djhtm'],
+            ['2026-11-27', '單日(11/30停牌)', '買超', '8', '富邦-南員林', '+22', '買進22/賣出0(佔成交1.00%)', 'https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_4174.djhtm'],
+            ['2026-11-27', '單日(11/30停牌)', '買超', '9', '永豐金-敦南', '+22', '買進23/賣出1(佔成交1.00%)', 'https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_4174.djhtm'],
+            ['2026-11-27', '單日(11/30停牌)', '買超', '10', '台新-新店', '+18', '買進18/賣出0(佔成交0.82%)', 'https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_4174.djhtm'],
+            ['2026-11-27', '單日(11/30停牌)', '買超', '11', '統一', '+16', '買進16/賣出0(佔成交0.73%)', 'https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_4174.djhtm'],
+            ['2026-11-27', '單日(11/30停牌)', '買超', '12', '國票-台南', '+15', '買進15/賣出0(佔成交0.68%)', 'https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_4174.djhtm'],
+            ['2026-11-27', '單日(11/30停牌)', '買超', '13', '美林', '+15', '買進66/賣出51(外資分點；佔成交0.68%)', 'https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_4174.djhtm'],
+            ['2026-11-27', '單日(11/30停牌)', '買超', '14', '元大-新竹', '+15', '買進15/賣出0(佔成交0.68%)', 'https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_4174.djhtm'],
+            ['2026-11-27', '單日(11/30停牌)', '買超', '15', '元大-彰化民生', '+15', 'Top15合計買超890張，均買價60.60元', 'https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_4174.djhtm'],
+            ['2026-11-27', '單日(11/30停牌)', '賣超', '1', '永豐金-內湖', '-142', '買進7/賣出149(原60日買超#7逢高調節；佔成交6.46%)', 'https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_4174.djhtm'],
+            ['2026-11-27', '單日(11/30停牌)', '賣超', '2', '新加坡商瑞銀', '-60', '買進99/賣出159(第一大空方分點續賣；佔成交2.73%)', 'https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_4174.djhtm'],
+            ['2026-11-27', '單日(11/30停牌)', '賣超', '3', '美商高盛', '-42', '買進66/賣出108(外資分點調節；佔成交1.91%)', 'https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_4174.djhtm'],
+            ['2026-11-27', '單日(11/30停牌)', '賣超', '4', '永豐金證券', '-34', '買進14/賣出48(佔成交1.55%)', 'https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_4174.djhtm'],
+            ['2026-11-27', '單日(11/30停牌)', '賣超', '5', '統一-彰化', '-31', '買進1/賣出32(佔成交1.41%)', 'https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_4174.djhtm'],
+            ['2026-11-27', '單日(11/30停牌)', '賣超', '6', '富邦-嘉義', '-31', '買進0/賣出31(佔成交1.41%)', 'https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_4174.djhtm'],
+            ['2026-11-27', '單日(11/30停牌)', '賣超', '7', '台灣摩根士丹利', '-29', '買進59/賣出88(外資分點；佔成交1.32%)', 'https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_4174.djhtm'],
+            ['2026-11-27', '單日(11/30停牌)', '賣超', '8', '凱基-斗六', '-29', '買進1/賣出30(佔成交1.32%)', 'https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_4174.djhtm'],
+            ['2026-11-27', '單日(11/30停牌)', '賣超', '9', '元大-屏東', '-26', '買進6/賣出32(佔成交1.18%)', 'https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_4174.djhtm'],
+            ['2026-11-27', '單日(11/30停牌)', '賣超', '10', '統一-台南', '-22', '買進0/賣出22(佔成交1.00%)', 'https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_4174.djhtm'],
+            ['2026-11-27', '單日(11/30停牌)', '賣超', '11', '群益金鼎-瑞豐', '-20', '買進3/賣出23(佔成交0.91%)', 'https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_4174.djhtm'],
+            ['2026-11-27', '單日(11/30停牌)', '賣超', '12', '凱基-永華', '-20', '買進0/賣出20(佔成交0.91%)', 'https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_4174.djhtm'],
+            ['2026-11-27', '單日(11/30停牌)', '賣超', '13', '元大-小港', '-19', '買進0/賣出19(佔成交0.86%)', 'https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_4174.djhtm'],
+            ['2026-11-27', '單日(11/30停牌)', '賣超', '14', '永豐金-忠孝', '-18', '買進2/賣出20(佔成交0.82%)', 'https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_4174.djhtm'],
+            ['2026-11-27', '單日(11/30停牌)', '賣超', '15', '臺銀-民權', '-18', 'Top15合計賣超541張，均賣價57.89元；淨買超+349張', 'https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_4174.djhtm'],
+            ['2026-11-25', '60日累計', '買超', '1', '國泰-館前', '+1,660', '重點鎖碼主力 #1', '2683.png'],
+            ['2026-11-25', '60日累計', '買超', '2', '元大-淡水', '+1,178', '重點鎖碼主力 #2', '2683.png'],
+            ['2026-11-25', '60日累計', '買超', '3', '富邦-青埔', '+987', '重點鎖碼主力 #3', '2683.png'],
+            ['2026-11-25', '60日累計', '買超', '4', '臺銀-金山', '+742', '波段買超', '2683.png'],
+            ['2026-11-25', '60日累計', '買超', '5', '福邦', '+405', '波段買超', '2683.png'],
+            ['2026-11-25', '60日累計', '買超', '6', '統一-敦南', '+369', '波段買超', '2683.png'],
+            ['2026-11-25', '60日累計', '買超', '7', '永豐金-內湖', '+346', '波段買超', '2683.png'],
+            ['2026-11-25', '60日累計', '買超', '8', '富邦-三峽', '+333', '波段買超', '2683.png'],
+            ['2026-11-25', '60日累計', '買超', '9', '摩根大通', '+317', '外資分點', '2683.png'],
+            ['2026-11-25', '60日累計', '買超', '10', '統一-仁愛', '+307', '波段買超(Top10總買超6644張)', '2683.png'],
+            ['2026-11-25', '60日累計', '賣超', '1', '新加坡商瑞銀', '-2,055', '第一大空方/避險賣超分點', '2683.png'],
+            ['2026-11-25', '60日累計', '賣超', '2', '兆豐-南門', '-447', '波段賣超', '2683.png'],
+            ['2026-11-25', '60日累計', '賣超', '3', '玉山', '-329', '波段賣超', '2683.png'],
+            ['2026-11-25', '60日累計', '賣超', '4', '美好-蘆洲', '-261', '波段賣超', '2683.png'],
+            ['2026-11-25', '60日累計', '賣超', '5', '國泰-敦南', '-239', '波段賣超', '2683.png'],
+            ['2026-11-25', '60日累計', '賣超', '6', '福勝', '-237', '波段賣超', '2683.png'],
+            ['2026-11-25', '60日累計', '賣超', '7', '美好-富順', '-223', '波段賣超', '2683.png'],
+            ['2026-11-25', '60日累計', '賣超', '8', '凱基-三多', '-220', '波段賣超', '2683.png'],
+            ['2026-11-25', '60日累計', '賣超', '9', '凱基-員林', '-183', '波段賣超', '2683.png'],
+            ['2026-11-25', '60日累計', '賣超', '10', '群益金鼎-新竹', '-172', '波段賣超(Top10總賣超4366張)', '2683.png']
+          ]
+        },
+        events: {
+          headers: ['日期', '類別', '標題', '關鍵數據與影響', '來源連結'],
+          rows: [
+            ['2026-11-30', '重大解盲', '鼎晉 OBI-858 三期臨床解盲成功 & 12/1 恢復交易', '浩鼎與鼎晉11/30暫停交易並於下午4時宣布OBI-858兩項台灣三期臨床(約600人)主要療效指標均達標(p<0.001)，效果持續至24週且無中和性抗體，預計2027H1向TFDA申請藥證、拚2028上市；浩鼎12/1起恢復交易', 'https://money.udn.com/money/story/5612/9911295?from=edn_newest_index'],
+            ['2026-12-01', '即將到來', '鼎晉生技 (7876) 法說會與 OBI-858 解盲', '市場高度預期11/30至12/01前後公布肉毒桿菌素台灣三期解盲成果，具二元事件與利多出盡風險', 'https://ec.ltn.com.tw/article/breakingnews/5655126'],
+            ['2026-11-27', '盤面事件', '鼎晉解盲題材引發跌停急拉漲停', '早盤殺至跌停53.70元後逆轉鎖漲停65.50元(振幅19.8%)；投信正式買超+157張', 'https://www.cathaysec.com.tw/cathaysec/News/nContent.aspx?NewsDate=20261127&CSeqNO=E9905635'],
+            ['2026-11-24', '信用交易', '暫停融資融券交易生效', '因Q3每股淨值9.23元低於票面10元，櫃買中心公告暫停資券，融資連減至1,935張', 'https://money.udn.com/money/story/5607/9897032'],
+            ['2026-11-13', '重大授權', '與諾華簽署ADC平台全球授權', '簽約金3,000萬美元(約9.8億台幣)、潛在總額逾20億美元；大幅延長現金跑道至1.2-1.5年以上(IFRS認列時點影響淨值回升)', 'https://www.cna.com.tw/news/afe/202611130234.aspx'],
+            ['2026-11-12', '財報體質', '2026 Q3 合併財報公布', 'Q3 EPS -1.88元(前三季-6.73元)、研發費用年減54.2%、每股淨值9.23元跌破10元票面', 'https://today.line.me/tw/v3/article/2D9Lr36'],
+            ['2026-06-05', '子公司動態', '圓祥生技 (6945) 正式上櫃', '浩鼎仍持有23.73%(23,223張)；11/11通過雙方雙抗ADC合作開發框架', 'https://www.apbioinc.com/news-detail71.htm'],
+            ['2026-02-03', '股本異動', '50% 減資彌補虧損新股上櫃', '股本降至13.16億元(131,580張)；減資後開盤價55.20元', 'https://news.gbimonthly.com/tw/invest/show.php?num=82842']
+          ]
+        },
+        tdcc: {
+          headers: ['統計日期', '收盤價', '總股東人數', '400張以上人數', '400張以上(%)', '1000張以上人數', '1000張以上(%)', '10張以下(%)', '50張以下(%)', '來源'],
+          rows: [
+            ['2026-11-27', '65.50', '42,156', '31', '43.06%', '17', '36.80%', '22.10%', '', 'https://goodinfo.tw/tw/StockDetail.asp?STOCK_ID=4174'],
+            ['2026-11-20', '64.00', '41,981', '33', '43.90%', '17', '36.57%', '21.68%', '38.49%', 'https://norway.twsthr.info/StockHolders.aspx?stock=4174'],
+            ['2026-11-13', '64.90', '42,262', '33', '43.94%', '17', '36.58%', '22.03%', '38.80%', 'https://norway.twsthr.info/StockHolders.aspx?stock=4174'],
+            ['2026-11-06', '48.55', '42,427', '30', '42.54%', '17', '36.58%', '22.52%', '39.80%', 'https://norway.twsthr.info/StockHolders.aspx?stock=4174'],
+            ['2026-10-30', '45.40', '42,355', '29', '42.06%', '17', '36.54%', '22.61%', '40.30%', 'https://norway.twsthr.info/StockHolders.aspx?stock=4174'],
+            ['2026-10-02', '42.00', '42,551', '31', '42.98%', '19', '37.44%', '23.19%', '40.80%', 'https://norway.twsthr.info/StockHolders.aspx?stock=4174'],
+            ['2026-09-24', '32.45', '42,685', '30', '42.47%', '18', '36.42%', '23.15%', '41.40%', 'https://norway.twsthr.info/StockHolders.aspx?stock=4174'],
+            ['2026-08-28', '26.15', '42,931', '30', '40.97%', '16', '33.67%', '23.81%', '42.20%', 'https://norway.twsthr.info/StockHolders.aspx?stock=4174'],
+            ['2026-07-03', '29.95', '42,533', '32', '41.98%', '18', '35.55%', '23.98%', '42.80%', 'https://norway.twsthr.info/StockHolders.aspx?stock=4174']
+          ]
+        }
+      };
+
+      let activeDbSubTab = 'price';
+      let dbSearchQuery = '';
+
+      function updateDbCounts() {
+        const map = { price: 'dbCntPrice', top3: 'dbCntTop3', top20: 'dbCntTop20', events: 'dbCntEvents', tdcc: 'dbCntTdcc' };
+        Object.keys(map).forEach(function (k) {
+          const el = document.getElementById(map[k]);
+          if (el) el.textContent = DB_TABLES[k].rows.length;
+        });
+      }
+
+      function renderDbTop3Summary() {
+        const box = document.getElementById('dbTop3Summary');
+        if (!box) return;
+        if (activeDbSubTab !== 'top3') {
+          box.classList.add('hidden');
+          return;
+        }
+        box.classList.remove('hidden');
+        // Compute from DB_TABLES.top3.rows
+        let cSum = 0, ySum = 0, fSum = 0;
+        DB_TABLES.top3.rows.forEach(function (r) {
+          cSum += numVal(r[1]);
+          ySum += numVal(r[2]);
+          fSum += numVal(r[3]);
+        });
+        const total = cSum + ySum + fSum;
+        const items = [
+          { name: '國泰-館前 累計', val: cSum, base: 1660 },
+          { name: '元大-淡水 累計', val: ySum, base: 1178 },
+          { name: '富邦-青埔 累計', val: fSum, base: 987 },
+          { name: '三主力合計庫存', val: total, base: 3825 }
+        ];
+        box.innerHTML = items.map(function (it) {
+          const soldPct = it.val < it.base && it.base > 0 ? (((it.base - it.val) / it.base) * 100).toFixed(1) + '%' : '0.0%';
+          return (
+            '<div class="rounded-lg bg-white p-2.5 border border-slate-200/80">' +
+              '<div class="text-[11px] text-slate-500">' + it.name + '</div>' +
+              '<div class="mt-0.5 text-sm font-extrabold text-slate-900 tabular-nums">' + Math.round(it.val).toLocaleString('zh-TW') + ' 張</div>' +
+              '<div class="text-[10px] text-slate-500">已倒貨比例：' + soldPct + '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function formatDbCell(val, colIdx, tabKey) {
+        const s = String(val == null ? '' : val);
+        if (s.startsWith('http://') || s.startsWith('https://')) {
+          return '<a href="' + escapeHtml(s) + '" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-semibold text-indigo-600 hover:text-indigo-800 underline">來源</a>';
+        }
+        if ((tabKey === 'price' && (colIdx === 5 || colIdx === 6 || colIdx === 8 || colIdx === 9)) ||
+            (tabKey === 'top3' && colIdx >= 1 && colIdx <= 5) ||
+            (tabKey === 'top20' && colIdx === 5)) {
+          const n = numVal(s);
+          if (s.trim() === '' || s.trim() === '0' || s.trim() === '0.00' || s.trim() === '0.00%') {
+            return '<span class="tabular-nums text-slate-400">' + escapeHtml(s || '—') + '</span>';
+          }
+          const cls = n > 0 ? 'tw-up font-bold' : (n < 0 ? 'tw-down font-bold' : 'text-slate-600');
+          return '<span class="tabular-nums ' + cls + '">' + escapeHtml(s) + '</span>';
+        }
+        if (tabKey === 'top20' && colIdx === 2) {
+          const isBuy = s === '買超';
+          return '<span class="rounded px-1.5 py-0.5 text-[10px] font-bold ' + (isBuy ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700') + '">' + escapeHtml(s) + '</span>';
+        }
+        if (tabKey === 'events' && colIdx === 1) {
+          return '<span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-bold text-slate-700 whitespace-nowrap">' + escapeHtml(s) + '</span>';
+        }
+        return escapeHtml(s || '—');
+      }
+
+      function renderDatabaseTable() {
+        updateDbCounts();
+        renderDbTop3Summary();
+        const tbl = DB_TABLES[activeDbSubTab];
+        const thead = document.getElementById('dbThead');
+        const tbody = document.getElementById('dbTbody');
+        const summary = document.getElementById('dbRowSummary');
+        if (!tbl || !thead || !tbody) return;
+
+        thead.innerHTML = '<tr>' + tbl.headers.map(function (h) {
+          return '<th class="py-2.5 px-2.5 font-bold whitespace-nowrap">' + escapeHtml(h) + '</th>';
+        }).join('') + '</tr>';
+
+        const q = dbSearchQuery.trim().toLowerCase();
+        const filtered = tbl.rows.filter(function (row) {
+          if (!q) return true;
+          return row.some(function (cell) { return String(cell || '').toLowerCase().indexOf(q) !== -1; });
+        });
+
+        if (!filtered.length) {
+          tbody.innerHTML = '<tr><td colspan="' + tbl.headers.length + '" class="py-6 text-center text-slate-400">查無符合「' + escapeHtml(dbSearchQuery) + '」的紀錄</td></tr>';
+        } else {
+          tbody.innerHTML = filtered.map(function (row) {
+            const isKeyBroker = (activeDbSubTab === 'top20' && (row[4] === '國泰-館前' || row[4] === '元大-淡水' || row[4] === '富邦-青埔'));
+            const rowCls = isKeyBroker ? 'bg-red-50/50 hover:bg-red-50' : 'hover:bg-slate-50';
+            return '<tr class="' + rowCls + '">' + tbl.headers.map(function (_, idx) {
+              const cell = row[idx] !== undefined ? row[idx] : '';
+              const nowrap = idx === 0 ? 'whitespace-nowrap font-semibold text-slate-800' : (idx === tbl.headers.length - 2 && (activeDbSubTab === 'price' || activeDbSubTab === 'events') ? 'min-w-[220px] leading-relaxed text-slate-700' : 'whitespace-nowrap text-slate-700');
+              return '<td class="py-2 px-2.5 ' + nowrap + '">' + formatDbCell(cell, idx, activeDbSubTab) + '</td>';
+            }).join('') + '</tr>';
+          }).join('');
+        }
+        if (summary) summary.textContent = '共 ' + filtered.length + ' 筆資料（總計 ' + tbl.rows.length + ' 筆）';
+      }
+
+      document.getElementById('dbSubTabs').addEventListener('click', function (e) {
+        const btn = e.target.closest('.db-subtab-btn');
+        if (!btn) return;
+        activeDbSubTab = btn.getAttribute('data-db-tab');
+        document.querySelectorAll('.db-subtab-btn').forEach(function (b) {
+          const active = b.getAttribute('data-db-tab') === activeDbSubTab;
+          b.className = active
+            ? 'db-subtab-btn rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white'
+            : 'db-subtab-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50';
+        });
+        renderDatabaseTable();
+      });
+
+      document.getElementById('dbSearchInput').addEventListener('input', function (e) {
+        dbSearchQuery = e.target.value || '';
+        renderDatabaseTable();
+      });
+
+      document.getElementById('exportDbCsvBtn').addEventListener('click', function () {
+        const tbl = DB_TABLES[activeDbSubTab];
+        if (!tbl) return;
+        const lines = [tbl.headers.join(',')].concat(tbl.rows.map(function (r) {
+          return r.map(function (c) {
+            const s = String(c == null ? '' : c).replace(/"/g, '""');
+            return '"' + s + '"';
+          }).join(',');
+        }));
+        const csvText = lines.join('\n');
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(csvText).then(function () {
+            showToast('已複製此分頁 CSV 至剪貼簿');
+          }).catch(function () {
+            fallbackCopy(csvText);
+          });
+        } else {
+          fallbackCopy(csvText);
+        }
+      });
+
+      // ---------- GOOGLE SHEETS LIVE CSV SYNC ENGINE ----------
+      const DEFAULT_SHEET_ID = '1Uvmo30_w4Ho8nssF_KyRUrHjUQnAyG1LbCEuu1lQ0Jg';
+      const SHEET_ID_KEY = 'obi4174_sheet_id_v1';
+      let activeSheetId = loadStorage(SHEET_ID_KEY, DEFAULT_SHEET_ID) || DEFAULT_SHEET_ID;
+
+      function parseCSV(text) {
+        const rows = [];
+        let row = [];
+        let field = '';
+        let inQuotes = false;
+        for (let i = 0; i < text.length; i++) {
+          const c = text[i];
+          if (inQuotes) {
+            if (c === '"' && text[i + 1] === '"') {
+              field += '"';
+              i++;
+            } else if (c === '"') {
+              inQuotes = false;
+            } else {
+              field += c;
+            }
+          } else {
+            if (c === '"') {
+              inQuotes = true;
+            } else if (c === ',') {
+              row.push(field.trim());
+              field = '';
+            } else if (c === '\n' || c === '\r') {
+              if (c === '\r' && text[i + 1] === '\n') i++;
+              row.push(field.trim());
+              if (row.some(function (cell) { return cell !== ''; })) rows.push(row);
+              row = [];
+              field = '';
+            } else {
+              field += c;
+            }
+          }
+        }
+        if (field.length > 0 || row.length > 0) {
+          row.push(field.trim());
+          if (row.some(function (cell) { return cell !== ''; })) rows.push(row);
+        }
+        return rows;
+      }
+
+      function numVal(str) {
+        const cleaned = String(str || '').replace(/[,%+\s]/g, '');
+        const n = parseFloat(cleaned);
+        return isFinite(n) ? n : 0;
+      }
+
+      async function fetchSheetTab(sheetId, tabName) {
+        const url = 'https://docs.google.com/spreadsheets/d/' + encodeURIComponent(sheetId) + '/gviz/tq?tqx=out:csv&sheet=' + encodeURIComponent(tabName);
+        const resp = await fetch(url, { mode: 'cors', cache: 'no-store' });
+        if (!resp.ok) throw new Error('HTTP ' + resp.status);
+        const txt = await resp.text();
+        if (txt.trim().startsWith('<!DOCTYPE') || txt.trim().startsWith('<html')) {
+          throw new Error('Sheet requires public view permission');
+        }
+        return parseCSV(txt);
+      }
+
+      // ---------- FULL DASHBOARD DYNAMIC SYNC RENDERER ----------
+      function refreshAllDynamicViews() {
+        // A. Latest price & active trading days from DB_TABLES.price (newest first)
+        const priceRows = DB_TABLES.price.rows || [];
+        if (priceRows.length > 0) {
+          const latest = priceRows[0];
+          const latestDate = latest[0] || '';
+          const openP = numVal(latest[1]);
+          const highP = numVal(latest[2]);
+          const lowP  = numVal(latest[3]);
+          const closeP = numVal(latest[4]);
+          const chgP  = numVal(latest[5]);
+          const pctP  = numVal(latest[6]);
+          const volP  = numVal(latest[7]);
+          const noteP = latest[12] || '';
+          const warnScore = numVal(latest[11]);
+
+          // Latest non-empty margin balance
+          let latestMargin = 1935;
+          for (let i = 0; i < priceRows.length; i++) {
+            if (String(priceRows[i][10] || '').trim() !== '') {
+              latestMargin = Math.round(numVal(priceRows[i][10]));
+              break;
+            }
+          }
+
+          // Top KPI Card 1
+          const kpiDate = document.getElementById('kpiDateLabel');
+          const kpiBadge = document.getElementById('kpiPriceBadge');
+          const kpiClose = document.getElementById('kpiCloseVal');
+          const kpiChg = document.getElementById('kpiChgVal');
+          const kpiOhl = document.getElementById('kpiOhlText');
+          const shortD = latestDate.length >= 10 ? latestDate.slice(5).replace('-', '/') : latestDate;
+
+          if (kpiDate) kpiDate.textContent = '最新收盤 (' + shortD + ')';
+          if (kpiClose) {
+            kpiClose.textContent = closeP.toFixed(2);
+            kpiClose.className = 'text-2xl font-extrabold tabular-nums ' + (chgP >= 0 ? 'tw-up' : 'tw-down');
+          }
+          if (kpiChg) {
+            const s = chgP >= 0 ? '+' : '';
+            kpiChg.textContent = s + chgP.toFixed(2) + ' (' + s + pctP.toFixed(2) + '%)';
+            kpiChg.className = 'text-xs font-semibold tabular-nums ' + (chgP > 0 ? 'tw-up' : (chgP < 0 ? 'tw-down' : 'text-slate-500'));
+          }
+          if (kpiBadge) {
+            if (volP === 0) {
+              kpiBadge.textContent = shortD + ' 停牌';
+              kpiBadge.className = 'rounded bg-indigo-50 px-1.5 py-0.5 text-[11px] font-semibold text-indigo-700';
+            } else if (pctP >= 9.5) {
+              kpiBadge.textContent = '漲停鎖死';
+              kpiBadge.className = 'rounded bg-red-50 px-1.5 py-0.5 text-[11px] font-semibold tw-up';
+            } else if (pctP <= -9.5) {
+              kpiBadge.textContent = '跌停警戒';
+              kpiBadge.className = 'rounded bg-emerald-50 px-1.5 py-0.5 text-[11px] font-semibold tw-down';
+            } else {
+              kpiBadge.textContent = '量 ' + Math.round(volP).toLocaleString('zh-TW') + ' 張';
+              kpiBadge.className = 'rounded bg-slate-100 px-1.5 py-0.5 text-[11px] font-semibold text-slate-700';
+            }
+          }
+          if (kpiOhl) {
+            kpiOhl.textContent = volP === 0
+              ? (noteP.length > 28 ? noteP.slice(0, 28) + '…' : noteP)
+              : ('開 ' + openP.toFixed(2) + ' / 低 ' + lowP.toFixed(2) + ' / 高 ' + highP.toFixed(2));
+          }
+
+          // Top KPI Card 2 (52w range)
+          let maxHigh = 83.00;
+          const minLow = 24.30;
+          priceRows.forEach(function (r) {
+            const h = numVal(r[2]);
+            if (h > maxHigh) maxHigh = h;
+          });
+          const fromHigh = maxHigh > 0 ? ((closeP - maxHigh) / maxHigh) * 100 : 0;
+          const rangePos = maxHigh > minLow ? Math.max(0, Math.min(100, ((closeP - minLow) / (maxHigh - minLow)) * 100)) : 50;
+          const kpiFH = document.getElementById('kpiFromHigh');
+          const kpiHR = document.getElementById('kpiHighRef');
+          const kpiRB = document.getElementById('kpiRangeBar');
+          if (kpiFH) kpiFH.textContent = fromHigh.toFixed(1) + '%';
+          if (kpiHR) kpiHR.textContent = '距高點 ' + maxHigh.toFixed(2);
+          if (kpiRB) kpiRB.style.width = rangePos.toFixed(1) + '%';
+
+          // Top KPI Card 3 (PBR & Margin)
+          const pbr = closeP / 9.23;
+          const kpiPbr = document.getElementById('kpiPbrVal');
+          const kpiMargin = document.getElementById('kpiMarginText');
+          const mCard = document.getElementById('marginBalCard');
+          const iMargin = document.getElementById('instLatestMargin');
+          if (kpiPbr) kpiPbr.textContent = 'PBR ~' + pbr.toFixed(1) + 'x';
+          if (kpiMargin) kpiMargin.textContent = 'Q3 跌破票面 10 元｜融資 ' + latestMargin.toLocaleString('zh-TW') + ' 張';
+          if (mCard) mCard.textContent = latestMargin.toLocaleString('zh-TW') + ' 張';
+          if (iMargin) iMargin.textContent = latestMargin.toLocaleString('zh-TW') + ' 張';
+
+          // Dynamic MA5 / MA10 / MA20 calculation from active trading days
+          const activeCloses = priceRows.filter(function (r) { return numVal(r[7]) > 0 && numVal(r[4]) > 0; }).map(function (r) { return numVal(r[4]); });
+          function avgN(arr, n) {
+            if (!arr.length) return 0;
+            const slice = arr.slice(0, Math.min(n, arr.length));
+            return slice.reduce(function (a, b) { return a + b; }, 0) / slice.length;
+          }
+          const ma5 = avgN(activeCloses, 5);
+          const ma10 = avgN(activeCloses, 10);
+          const ma20 = avgN(activeCloses, 20);
+          function setMaCell(valId, biasId, maVal) {
+            if (!maVal) return;
+            const bias = ((closeP - maVal) / maVal) * 100;
+            const vEl = document.getElementById(valId);
+            const bEl = document.getElementById(biasId);
+            if (vEl) vEl.textContent = maVal.toFixed(2);
+            if (bEl) {
+              bEl.textContent = (bias >= 0 ? '+' : '') + bias.toFixed(2) + '%';
+              bEl.className = 'py-2.5 px-2 text-right font-semibold tabular-nums ' + (bias >= 0 ? 'tw-up' : 'tw-down');
+            }
+          }
+          setMaCell('ma5Val', 'ma5Bias', ma5);
+          setMaCell('ma10Val', 'ma10Bias', ma10);
+          setMaCell('ma20Val', 'ma20Bias', ma20);
+
+          // Pillar 1 & 2 dynamic text
+          const gainFromLow = ((closeP - minLow) / minLow) * 100;
+          const p1Title = document.getElementById('p1Title');
+          const p1Desc = document.getElementById('p1Desc');
+          const p1Badge = document.getElementById('p1Badge');
+          if (p1Title) p1Title.textContent = shortD + (volP === 0 ? ' 停牌｜收 ' : ' 收盤 ') + closeP.toFixed(2) + ' 元';
+          if (p1Desc) p1Desc.textContent = (volP === 0 ? '當日暫停交易；' : ('量 ' + Math.round(volP).toLocaleString('zh-TW') + ' 張 (' + (pctP >= 0 ? '+' : '') + pctP.toFixed(2) + '%)；')) + '自 9/4 低點 24.30 累積漲幅 +' + gainFromLow.toFixed(1) + '%。';
+          if (p1Badge) {
+            p1Badge.textContent = volP === 0 ? '停牌待復牌' : (pctP >= 5 ? '強勢表態' : (pctP <= -5 ? '急殺警戒' : '區間震盪'));
+          }
+
+          const p2Title = document.getElementById('p2Title');
+          const p2Desc = document.getElementById('p2Desc');
+          const p2Badge = document.getElementById('p2Badge');
+          if (ma20 > 0 && p2Title && p2Desc && p2Badge) {
+            const aboveM20 = closeP >= ma20;
+            const aboveM10 = closeP >= ma10;
+            p2Badge.textContent = aboveM20 && aboveM10 ? '短均多頭' : (aboveM20 ? '守月線遇壓' : '跌破月線警戒');
+            p2Badge.className = 'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold ' + (aboveM20 && aboveM10 ? 'bg-red-100 text-red-700' : (aboveM20 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'));
+            p2Title.textContent = (aboveM20 ? '站穩月線 ' : '跌破月線 ') + ma20.toFixed(2) + (aboveM10 ? '，站上 MA10' : '，上方 MA10 反壓');
+            p2Desc.textContent = '最新動態均線：MA5 ' + ma5.toFixed(2) + ' / MA10 ' + ma10.toFixed(2) + ' / MA20 ' + ma20.toFixed(2) + '；高檔套牢壓 78.4–83.0 元。';
+          }
+
+          // B. Chips & Institutional 5-day chart + Pillar 3
+          const recent5 = priceRows.slice(0, 5).reverse();
+          INST_WEEK = recent5.map(function (r) {
+            const d = r[0] || '';
+            return {
+              date: d.length >= 10 ? d.slice(5).replace('-', '/') : d,
+              foreign: Math.round(numVal(r[8])),
+              trust: Math.round(numVal(r[9]))
+            };
+          });
+          const f5 = INST_WEEK.reduce(function (a, b) { return a + b.foreign; }, 0);
+          const t5 = INST_WEEK.reduce(function (a, b) { return a + b.trust; }, 0);
+          const fEl = document.getElementById('instSumForeign');
+          const tEl = document.getElementById('instSumTrust');
+          if (fEl) {
+            fEl.textContent = (f5 > 0 ? '+' : '') + f5.toLocaleString('zh-TW') + ' 張';
+            fEl.className = 'font-bold tabular-nums ' + (f5 >= 0 ? 'tw-up' : 'tw-down');
+          }
+          if (tEl) {
+            tEl.textContent = (t5 > 0 ? '+' : '') + t5.toLocaleString('zh-TW') + ' 張';
+            tEl.className = 'font-bold tabular-nums ' + (t5 >= 0 ? 'tw-up' : 'tw-down');
+          }
+          if (instChartInstance) {
+            instChartInstance.destroy();
+            instChartInstance = null;
+            if (activeTab === 'chips') renderChipsCharts();
+          }
+
+          // Top 3 Broker lock-in summary for Pillar 3
+          let top3Remain = 0;
+          (DB_TABLES.top3.rows || []).forEach(function (r) {
+            top3Remain += numVal(r[1]) + numVal(r[2]) + numVal(r[3]);
+          });
+          const top3SoldPct = top3Remain < 3825 ? (((3825 - top3Remain) / 3825) * 100) : 0;
+          const p3Title = document.getElementById('p3Title');
+          const p3Desc = document.getElementById('p3Desc');
+          const p3Badge = document.getElementById('p3Badge');
+          if (p3Title) p3Title.textContent = '三主力庫存 ' + Math.round(top3Remain).toLocaleString('zh-TW') + ' 張｜近5日投信 ' + (t5 >= 0 ? '+' : '') + t5;
+          if (p3Desc) p3Desc.textContent = '近 5 日外資 ' + (f5 >= 0 ? '+' : '') + f5 + ' 張；三主力已倒貨 ' + top3SoldPct.toFixed(1) + '%；最新融資 ' + latestMargin.toLocaleString('zh-TW') + ' 張。';
+          if (p3Badge) {
+            p3Badge.textContent = top3SoldPct >= 10 ? '主力倒貨警戒' : '三主力鎖碼';
+            p3Badge.className = 'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-bold ' + (top3SoldPct >= 10 ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800');
+          }
+
+          // C. Events & Fundamentals (KPI Card 4 + Banner + Pillar 4 + Timeline)
+          const evRows = DB_TABLES.events.rows || [];
+          if (evRows.length > 0) {
+            const latestEv = evRows[0];
+            const kETag = document.getElementById('kpiEventTag');
+            const kETitle = document.getElementById('kpiEventTitle');
+            const kEDesc = document.getElementById('kpiEventDesc');
+            if (kETag) kETag.textContent = latestEv[1] || '重大事件';
+            if (kETitle) kETitle.textContent = latestEv[2] || '';
+            if (kEDesc) kEDesc.textContent = (latestEv[3] || '').slice(0, 46) + ((latestEv[3] || '').length > 46 ? '…' : '');
+
+            const p4Badge = document.getElementById('p4Badge');
+            const p4Title = document.getElementById('p4Title');
+            const p4Desc = document.getElementById('p4Desc');
+            if (p4Badge) p4Badge.textContent = latestEv[1] || '最新動態';
+            if (p4Title) p4Title.textContent = latestEv[2] || '';
+            if (p4Desc) p4Desc.textContent = (latestEv[3] || '').slice(0, 75) + ((latestEv[3] || '').length > 75 ? '…' : '');
+
+            const bTitle = document.getElementById('overviewBannerTitle');
+            const bBody = document.getElementById('overviewBannerBody');
+            if (bTitle) bTitle.textContent = '最新盤後決策摘要（' + latestDate + '｜警訊 ' + warnScore + '/8 項）：' + (latestEv[2] || '');
+            if (bBody) {
+              bBody.textContent = '最新收盤 ' + closeP.toFixed(2) + ' 元（' + (pctP >= 0 ? '+' : '') + pctP.toFixed(2) + '%），三主力剩餘庫存約 ' + Math.round(top3Remain).toLocaleString('zh-TW') + ' 張（倒貨 ' + top3SoldPct.toFixed(1) + '%），融資 ' + latestMargin.toLocaleString('zh-TW') + ' 張。最新重點：' + (latestEv[3] || '');
+            }
+
+            // Timeline grid (latest 5 events)
+            const tl = document.getElementById('timelineGrid');
+            if (tl) {
+              const top5Ev = evRows.slice(0, 5).reverse();
+              tl.innerHTML = top5Ev.map(function (ev, idx) {
+                const isLatest = idx === top5Ev.length - 1;
+                const boxCls = isLatest ? 'rounded-lg border-2 border-indigo-500 bg-indigo-50/60 p-3' : 'rounded-lg border border-slate-200 bg-slate-50 p-3';
+                const linkHtml = (ev[4] && String(ev[4]).startsWith('http'))
+                  ? '<a href="' + escapeHtml(ev[4]) + '" target="_blank" rel="noopener noreferrer" class="mt-1.5 inline-block text-[11px] font-semibold text-indigo-600 hover:underline">查看來源 ↗</a>'
+                  : '';
+                return (
+                  '<div class="' + boxCls + '">' +
+                    '<div class="font-bold ' + (isLatest ? 'text-indigo-700' : 'text-slate-500') + '">' + escapeHtml(ev[0]) + (isLatest ? ' ★' : '') + '</div>' +
+                    '<div class="mt-1 font-bold text-slate-900">' + escapeHtml(ev[2]) + '</div>' +
+                    '<p class="mt-1 text-slate-600 leading-relaxed">' + escapeHtml((ev[3] || '').slice(0, 68) + ((ev[3] || '').length > 68 ? '…' : '')) + '</p>' +
+                    linkHtml +
+                  '</div>'
+                );
+              }).join('');
+            }
+          }
+
+          // D. Sync Daily Log Tab (merge cloud scheduled entries with user local logs)
+          const logTbody = document.getElementById('logTbody');
+          if (logTbody) {
+            const cloudLogs = priceRows.slice(0, 10).map(function (r) {
+              return {
+                isCloud: true,
+                date: r[0],
+                close: numVal(r[4]).toFixed(2),
+                inst: '外' + (r[8] || '0') + ' / 投' + (r[9] || '0'),
+                note: '[雲端排程] ' + (r[12] || '盤後紀錄')
+              };
+            });
+            const merged = dailyLogs.map(function (x) { return Object.assign({ isCloud: false }, x); }).concat(cloudLogs);
+            logTbody.innerHTML = merged.map(function (item) {
+              return (
+                '<tr class="' + (item.isCloud ? 'bg-slate-50/50' : '') + '">' +
+                  '<td class="py-2.5 pr-2 font-semibold tabular-nums text-slate-800 whitespace-nowrap">' + escapeHtml(item.date) + '</td>' +
+                  '<td class="py-2.5 px-2 text-right font-bold tabular-nums text-slate-900 whitespace-nowrap">' + escapeHtml(item.close) + ' 元</td>' +
+                  '<td class="py-2.5 px-2 text-slate-600 whitespace-nowrap">' + escapeHtml(item.inst || '—') + '</td>' +
+                  '<td class="py-2.5 px-2 text-slate-700 leading-relaxed">' + escapeHtml(item.note) + '</td>' +
+                  '<td class="py-2.5 pl-2 text-right">' + (item.isCloud ? '<span class="text-[10px] font-semibold text-emerald-600">雲端同步</span>' : '<button type="button" data-del-log="' + escapeHtml(item.id) + '" class="text-slate-400 hover:text-red-600 text-xs font-medium">刪除</button>') + '</td>' +
+                '</tr>'
+              );
+            }).join('');
+          }
+
+          // E. Append any new verified source URLs from synced events into Sources Grid
+          const srcGrid = document.getElementById('sourcesGrid');
+          if (srcGrid && DB_TABLES.events.rows) {
+            const existingHrefs = new Set(Array.from(srcGrid.querySelectorAll('a')).map(function (a) { return a.getAttribute('href'); }));
+            DB_TABLES.events.rows.forEach(function (ev) {
+              const url = String(ev[4] || '').trim();
+              if (url.startsWith('http') && !existingHrefs.has(url)) {
+                existingHrefs.add(url);
+                const a = document.createElement('a');
+                a.href = url;
+                a.target = '_blank';
+                a.rel = 'noopener noreferrer';
+                a.className = 'flex items-center justify-between rounded-lg border border-indigo-200 bg-indigo-50/40 p-2.5 hover:bg-indigo-50';
+                a.innerHTML = '<span class="font-medium text-slate-800">' + escapeHtml(ev[0] + '｜' + (ev[2] || '最新來源')) + '</span><span class="text-xs text-indigo-600 shrink-0 ml-2">↗</span>';
+                srcGrid.insertBefore(a, srcGrid.firstChild);
+              }
+            });
+          }
+        }
+      }
+
+      async function syncFromGoogleSheet(manualTrigger) {
+        const dot = document.getElementById('syncDot');
+        const statusEl = document.getElementById('syncStatusText');
+        const linkEl = document.getElementById('sheetExternalLink');
+        if (linkEl) linkEl.href = 'https://docs.google.com/spreadsheets/d/' + activeSheetId + '/edit';
+
+        if (dot) dot.className = 'inline-block h-2.5 w-2.5 rounded-full bg-sky-500 animate-pulse';
+        if (statusEl && manualTrigger) statusEl.textContent = '正在同步 Google Sheets 累積資料庫...';
+
+        try {
+          const [priceRows, brokerRows, top20Rows, eventRows, tdccRows] = await Promise.all([
+            fetchSheetTab(activeSheetId, '每日價量與技術'),
+            fetchSheetTab(activeSheetId, '三大鎖碼主力累積'),
+            fetchSheetTab(activeSheetId, '前20大買賣分點紀錄'),
+            fetchSheetTab(activeSheetId, '基本面與事件紀錄'),
+            fetchSheetTab(activeSheetId, '集保股權分散').catch(function () { return []; })
+          ]);
+          if (tdccRows.length > 1) {
+            const validTdcc = tdccRows.slice(1).filter(function (r) { return r[0]; });
+            DB_TABLES.tdcc.rows = validTdcc.slice().reverse();
+            TDCC_SERIES = validTdcc.map(function (r) {
+              const d = r[0] || '';
+              return {
+                date: d.length >= 10 ? d.slice(5).replace('-', '/') : d,
+                holders: Math.round(numVal(r[2])),
+                cnt400: Math.round(numVal(r[3])),
+                whale400: numVal(r[4]),
+                cnt1000: Math.round(numVal(r[5])),
+                whale1000: numVal(r[6]),
+                retail10: numVal(r[7]),
+                retail50: String(r[8] || '').trim() ? numVal(r[8]) : null
+              };
+            });
+            if (TDCC_SERIES.length > 0) {
+              const lastT = TDCC_SERIES[TDCC_SERIES.length - 1];
+              const tTitle = document.getElementById('tdccTitle');
+              const tSub = document.getElementById('tdccSubtitle');
+              const t400L = document.getElementById('tdcc400Label');
+              const t400V = document.getElementById('tdcc400Val');
+              const t1000V = document.getElementById('tdcc1000Val');
+              const tRetV = document.getElementById('tdccRetailVal');
+              if (tTitle) tTitle.textContent = '集保股權分散：大戶 vs 散戶趨勢 (' + TDCC_SERIES[0].date + '–' + lastT.date + ')';
+              if (tSub) tSub.textContent = '最新 ' + lastT.date + ' 總股東 ' + lastT.holders.toLocaleString('zh-TW') + ' 人；400 張以上 ' + lastT.whale400.toFixed(2) + '%，千張以上 ' + lastT.whale1000.toFixed(2) + '%';
+              if (t400L) t400L.textContent = '400 張以上 (' + lastT.date + ')';
+              if (t400V) t400V.textContent = lastT.whale400.toFixed(2) + '% (' + lastT.cnt400 + '人)';
+              if (t1000V) t1000V.textContent = lastT.whale1000.toFixed(2) + '% (' + lastT.cnt1000 + '人)';
+              if (tRetV) tRetV.textContent = lastT.retail10.toFixed(2) + '%';
+              if (tdccChartInstance) {
+                tdccChartInstance.destroy();
+                tdccChartInstance = null;
+                if (activeTab === 'chips') renderChipsCharts();
+              }
+            }
+          }
+
+          // Sync raw tables for Tab 6 (累積資料庫)
+          if (priceRows.length > 1) {
+            DB_TABLES.price.rows = priceRows.slice(1).filter(function (r) { return r[0]; }).reverse();
+          }
+          if (brokerRows.length > 1) {
+            DB_TABLES.top3.rows = brokerRows.slice(1).filter(function (r) { return r[0]; }).map(function (r) { return r.slice(0, 8); }).reverse();
+          }
+          if (top20Rows.length > 1) {
+            DB_TABLES.top20.rows = top20Rows.slice(1).filter(function (r) { return r[0] && r[4]; }).reverse();
+          }
+          if (eventRows.length > 1) {
+            DB_TABLES.events.rows = eventRows.slice(1).filter(function (r) { return r[0]; }).reverse();
+          }
+          renderDatabaseTable();
+
+          // 1. Update DAILY_SERIES & Header
+          if (priceRows.length > 1) {
+            const parsedDaily = [];
+            for (let i = 1; i < priceRows.length; i++) {
+              const r = priceRows[i];
+              const d = r[0] || '';
+              const close = numVal(r[4]);
+              if (!d || close <= 0) continue;
+              const shortDate = d.length >= 10 ? d.slice(5).replace('-', '/') : d;
+              parsedDaily.push({
+                fullDate: d,
+                date: shortDate,
+                open: numVal(r[1]),
+                high: numVal(r[2]),
+                low: numVal(r[3]),
+                close: close,
+                chg: numVal(r[5]),
+                pct: numVal(r[6]),
+                vol: numVal(r[7])
+              });
+            }
+            if (parsedDaily.length > 0) {
+              DAILY_SERIES = parsedDaily;
+              const latest = parsedDaily[parsedDaily.length - 1];
+              const hdrPrice = document.getElementById('hdrClosePrice');
+              const hdrBadge = document.getElementById('hdrPctBadge');
+              const hdrMeta = document.getElementById('hdrSubMeta');
+              if (hdrPrice) {
+                hdrPrice.textContent = latest.close.toFixed(2);
+                hdrPrice.className = 'text-xl sm:text-2xl font-extrabold tabular-nums ' + (latest.chg >= 0 ? 'tw-up' : 'tw-down');
+              }
+              if (hdrBadge) {
+                const sign = latest.pct >= 0 ? '+' : '';
+                hdrBadge.textContent = sign + latest.pct.toFixed(2) + '%';
+                hdrBadge.className = 'rounded px-1.5 py-0.5 text-xs font-bold text-white ' + (latest.chg >= 0 ? 'bg-red-600' : 'bg-emerald-600');
+              }
+              if (hdrMeta) {
+                const cSign = latest.chg >= 0 ? '+' : '';
+                hdrMeta.textContent = cSign + latest.chg.toFixed(2) + ' 元｜量 ' + Math.round(latest.vol).toLocaleString('zh-TW') + ' 張｜' + latest.fullDate;
+              }
+              if (activeTab === 'technicals') renderPriceChart(currentPriceMode);
+            }
+          }
+
+          // 2. Update Top 3 Brokers from sheet rows 3+ (row 2 is 60-day baseline)
+          if (brokerRows.length > 2) {
+            const sheetBrokerLogs = [];
+            for (let i = 2; i < brokerRows.length; i++) {
+              const r = brokerRows[i];
+              if (!r[0]) continue;
+              sheetBrokerLogs.unshift({
+                id: 'sheet-' + i,
+                date: r[0],
+                cathay: Math.round(numVal(r[1])),
+                yuanta: Math.round(numVal(r[2])),
+                fubon: Math.round(numVal(r[3]))
+              });
+            }
+            if (sheetBrokerLogs.length > 0) {
+              brokerHistory = sheetBrokerLogs;
+              renderBrokerTracker();
+            }
+          }
+
+          // 3. Update Top 20 Brokers table
+          if (top20Rows.length > 1) {
+            const parsedTop20 = [];
+            for (let i = 1; i < top20Rows.length; i++) {
+              const r = top20Rows[i];
+              if (!r[0] || !r[4]) continue;
+              parsedTop20.push({
+                date: r[0],
+                span: r[1] || '',
+                dir: r[2] || '',
+                rank: r[3] || '',
+                broker: r[4],
+                qty: Math.round(numVal(r[5])),
+                note: r[6] || ''
+              });
+            }
+            if (parsedTop20.length > 0) {
+              TOP20_RECORDS = parsedTop20.reverse();
+              renderTop20(currentTop20Filter);
+            }
+          }
+
+          const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
+          if (dot) dot.className = 'inline-block h-2.5 w-2.5 rounded-full bg-emerald-500';
+          if (statusEl) statusEl.textContent = '已同步 Google Sheets 累積資料庫（共 ' + DAILY_SERIES.length + ' 筆日線，更新於 ' + nowStr + '）';
+          if (manualTrigger) showToast('已成功同步最新雲端累積數據');
+        } catch (err) {
+          if (dot) dot.className = 'inline-block h-2.5 w-2.5 rounded-full bg-amber-400';
+          if (statusEl) statusEl.textContent = '使用內建基準 (2026/11/30)｜將試算表設為「知道連結的人可檢視」後點立即同步';
+          if (manualTrigger) showToast('尚未開啟試算表公開檢視權限，已維持內建基準');
+        }
+      }
+
+      document.getElementById('syncNowBtn').addEventListener('click', function () {
+        syncFromGoogleSheet(true);
+      });
+      document.getElementById('toggleSheetConfigBtn').addEventListener('click', function () {
+        const p = document.getElementById('sheetConfigPanel');
+        if (p) p.classList.toggle('hidden');
+      });
+      document.getElementById('saveSheetIdBtn').addEventListener('click', function () {
+        const val = (document.getElementById('sheetIdInput').value || '').trim();
+        if (!val) return;
+        activeSheetId = val;
+        saveStorage(SHEET_ID_KEY, activeSheetId);
+        document.getElementById('sheetConfigPanel').classList.add('hidden');
+        syncFromGoogleSheet(true);
+      });
+
+      // ---------- INIT ----------
+      updateCalculator();
+      renderChecklist();
+      renderBrokerTracker();
+      renderPipeline('all');
+      renderTop20('all');
+      renderDatabaseTable();
+      renderLogs();
+      refreshAllDynamicViews();
+      document.getElementById('sheetIdInput').value = activeSheetId;
+      syncFromGoogleSheet(false);
+      if (typeof lucide !== 'undefined' && lucide.createIcons) {
+        lucide.createIcons();
+      }
+    })();
+  </script>
+</body>
+</html>
