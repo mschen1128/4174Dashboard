@@ -295,9 +295,9 @@
           <div>
             <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
               <i data-lucide="radar" class="h-4 w-4 text-red-600"></i>
-              波段鎖碼「前三買超主力分點」每日累積追蹤（固定基準日：2026/11/25）
+              波段鎖碼「前三買超主力分點」每日累積追蹤（籌碼基準日：2026/09/17）
             </h2>
-            <p class="text-xs text-slate-500">以 <strong>2026/11/25</strong> 為固定基準日（當日為止累計 3,825 張，佔 Top 10 總買超 57.6%），後續每日持續累加進出張數與統計天數（非 60 日動態滑動）。<span id="top3DaysMeta" class="font-semibold text-slate-700"></span></p>
+            <p class="text-xs text-slate-500">籌碼計算基準日：<strong>2026/09/17</strong>（原三大鎖碼主力追蹤架構與 11/25 建檔基準 3,825 張維持不變，後續每日持續累加進出張數與統計天數）。<span id="top3DaysMeta" class="font-semibold text-slate-700"></span></p>
           </div>
           <div class="flex items-center gap-2">
             <span id="top3StatusBadge" class="rounded-full bg-red-50 px-2.5 py-1 text-xs font-bold text-red-700">主力鎖碼中</span>
@@ -826,12 +826,75 @@
         </div>
       </div>
 
+      <!-- NEW: Wave Cumulative Brokers Since 2026/09/17 & Short-Term Delta Tracker -->
+      <div class="card-surface p-5 space-y-4 border-l-4 border-l-indigo-600">
+        <div class="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="layers" class="h-4 w-4 text-indigo-600"></i>
+              自 2026/09/17 起算：波段前 20 大（前 15 大）分點累計 & 短線增減追蹤
+            </h3>
+            <p id="wave917Subtitle" class="text-xs text-slate-500 mt-0.5">
+              固定以 <strong>2026/09/17</strong> 為波段起算基準日（截至 2026/12/02），交叉比對各分點「波段累計」與「最新單日增減」，一眼辨識短多下車、波段續抱與新進加碼（雲端同步 <code class="text-[11px] text-indigo-700">917起波段分點累計</code>）。
+            </p>
+          </div>
+          <div class="flex flex-wrap gap-1.5" id="w917Filters">
+            <button type="button" data-w917="all" class="w917-filter-btn rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white">全部 (30)</button>
+            <button type="button" data-w917="active" class="w917-filter-btn rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-100">短線異動（加碼／下車）</button>
+            <button type="button" data-w917="買超" class="w917-filter-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">波段買超</button>
+            <button type="button" data-w917="賣超" class="w917-filter-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">波段賣超</button>
+          </div>
+        </div>
+
+        <!-- 4 Summary KPI Cards for 9/17 Wave -->
+        <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div class="rounded-xl border border-red-100 bg-red-50/50 p-3">
+            <div class="text-[11px] font-semibold text-slate-500">9/17 起前 15 大合計買超</div>
+            <div id="w917BuyTotal" class="mt-1 text-lg font-extrabold text-tw-up">+8,604 張</div>
+            <div class="text-[11px] text-slate-500">波段均價約 48.09 元</div>
+          </div>
+          <div class="rounded-xl border border-emerald-100 bg-emerald-50/50 p-3">
+            <div class="text-[11px] font-semibold text-slate-500">9/17 起前 15 大合計賣超</div>
+            <div id="w917SellTotal" class="mt-1 text-lg font-extrabold text-tw-down">-5,265 張</div>
+            <div class="text-[11px] text-slate-500">波段均價約 46.26 元</div>
+          </div>
+          <div class="rounded-xl border border-indigo-100 bg-indigo-50/50 p-3">
+            <div class="text-[11px] font-semibold text-slate-500">波段前 15 大淨差額</div>
+            <div id="w917NetDiff" class="mt-1 text-lg font-extrabold text-indigo-700">+3,339 張</div>
+            <div id="w917AsOf" class="text-[11px] text-slate-500">區間：2026-09-17 ～ 2026-12-02</div>
+          </div>
+          <div class="rounded-xl border border-amber-200 bg-amber-50/60 p-3">
+            <div class="text-[11px] font-semibold text-amber-800">最新單日短線異動統計</div>
+            <div id="w917ActiveSummary" class="mt-1 text-sm font-extrabold text-slate-900">加碼 5 家｜下車 4 家</div>
+            <div class="text-[11px] text-amber-900/80">點「短線異動」快速檢視下車分點</div>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto max-h-96 overflow-y-auto">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead class="sticky top-0 bg-white z-10">
+              <tr class="border-b border-slate-200 text-slate-500">
+                <th class="py-2 pr-2">方向／排名</th>
+                <th class="py-2 px-2">券商分點</th>
+                <th class="py-2 px-2 text-right">波段買進</th>
+                <th class="py-2 px-2 text-right">波段賣出</th>
+                <th class="py-2 px-2 text-right">9/17 起累計 (張)</th>
+                <th class="py-2 px-2 text-right">最新單日增減 (張)</th>
+                <th class="py-2 px-2">短線動向判定</th>
+                <th class="py-2 pl-2 text-right">佔比</th>
+              </tr>
+            </thead>
+            <tbody id="wave917Tbody" class="divide-y divide-slate-100"></tbody>
+          </table>
+        </div>
+      </div>
+
       <!-- Top 20 Buy/Sell Brokers Table (Auto-synced from Google Sheet) -->
       <div class="card-surface p-5 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 class="text-base font-bold text-slate-900">前 20 大買賣超券商分點紀錄（同步試算表累積資料）</h3>
-            <p class="text-xs text-slate-500">基準資料為 11/25 近 60 日前十大買超／賣超分點；每日排程追加後可透過上方「立即同步」自動載入最新紀錄</p>
+            <p class="text-xs text-slate-500">每日盤後自動追加前 15～20 大單日買超／賣超分點（籌碼基準日：2026/09/17），可與上方「9/17 起波段分點累計」對照短線增減</p>
           </div>
           <div class="flex gap-1.5" id="top20Filters">
             <button type="button" data-t20="all" class="t20-filter-btn rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-semibold text-white">全部</button>
@@ -1168,6 +1231,9 @@
             </button>
             <button type="button" data-db-tab="tdcc" class="db-subtab-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">
               集保股權分散 <span id="dbCntTdcc" class="ml-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px]">9</span>
+            </button>
+            <button type="button" data-db-tab="wave917" class="db-subtab-btn rounded-lg border border-indigo-200 bg-indigo-50/70 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100">
+              917起波段分點累計 <span id="dbCntWave917" class="ml-1 rounded bg-indigo-100 px-1.5 py-0.5 text-[10px]">30</span>
             </button>
             <button type="button" data-db-tab="briefing" class="db-subtab-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">
               每日盤後分析總控 <span id="dbCntBriefing" class="ml-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px]">14</span>
@@ -2229,7 +2295,128 @@
         warning_detail: '全數未觸發（0/8）：一字漲停鎖死無開高走低、站回月線、尚未爆量攻前高、外資僅微賣 22 張且投信未賣、三主力零倒貨、集保千張大戶升至 36.80%。'
       };
 
+      // ==================== WAVE 9/17 CUMULATIVE BROKERS & SHORT-TERM DELTA ====================
+      let WAVE917_RECORDS = [
+        { start: '2026-09-17', date: '2026-12-02', dir: '買超', rank: 1, broker: '國泰-館前', buy: 1973, sell: 277, net: 1696, delta: 28, status: '鎖碼加碼（主力#1）', share: '2.12%' },
+        { start: '2026-09-17', date: '2026-12-02', dir: '買超', rank: 2, broker: '元大-淡水', buy: 1265, sell: 86, net: 1179, delta: 1, status: '鎖碼微加（主力#2）', share: '1.47%' },
+        { start: '2026-09-17', date: '2026-12-02', dir: '買超', rank: 3, broker: '富邦-青埔', buy: 1245, sell: 220, net: 1025, delta: 35, status: '鎖碼加碼（主力#3）', share: '1.28%' },
+        { start: '2026-09-17', date: '2026-12-02', dir: '買超', rank: 4, broker: '臺銀-金山', buy: 802, sell: 52, net: 750, delta: 0, status: '波段續抱（未進前15大賣超）', share: '0.94%' },
+        { start: '2026-09-17', date: '2026-12-02', dir: '買超', rank: 5, broker: '華南永昌', buy: 1738, sell: 1155, net: 583, delta: 479, status: '新進大買（對應投信+500張）', share: '0.73%' },
+        { start: '2026-09-17', date: '2026-12-02', dir: '買超', rank: 6, broker: '凱基-台北', buy: 5006, sell: 4510, net: 496, delta: -69, status: '短多下車（隔日沖減碼）', share: '0.62%' },
+        { start: '2026-09-17', date: '2026-12-02', dir: '買超', rank: 7, broker: '國泰證券', buy: 447, sell: 33, net: 414, delta: 0, status: '波段續抱（11/27投信買盤）', share: '0.52%' },
+        { start: '2026-09-17', date: '2026-12-02', dir: '買超', rank: 8, broker: '統一-敦南', buy: 614, sell: 206, net: 408, delta: 28, status: '波段加碼（跌停低接）', share: '0.51%' },
+        { start: '2026-09-17', date: '2026-12-02', dir: '買超', rank: 9, broker: '福邦證券', buy: 407, sell: 2, net: 405, delta: 0, status: '波段續抱（高度鎖碼）', share: '0.51%' },
+        { start: '2026-09-17', date: '2026-12-02', dir: '買超', rank: 10, broker: '富邦-三峽', buy: 349, sell: 19, net: 330, delta: 0, status: '波段續抱（高度鎖碼）', share: '0.41%' },
+        { start: '2026-09-17', date: '2026-12-02', dir: '買超', rank: 11, broker: '永豐金證券', buy: 1266, sell: 963, net: 303, delta: 0, status: '波段續抱', share: '0.38%' },
+        { start: '2026-09-17', date: '2026-12-02', dir: '買超', rank: 12, broker: '統一-仁愛', buy: 704, sell: 407, net: 297, delta: 0, status: '波段續抱', share: '0.37%' },
+        { start: '2026-09-17', date: '2026-12-02', dir: '買超', rank: 13, broker: '兆豐-中壢', buy: 254, sell: 8, net: 246, delta: 0, status: '波段續抱（高度鎖碼）', share: '0.31%' },
+        { start: '2026-09-17', date: '2026-12-02', dir: '買超', rank: 14, broker: '元大-員林', buy: 300, sell: 57, net: 243, delta: 0, status: '波段續抱', share: '0.30%' },
+        { start: '2026-09-17', date: '2026-12-02', dir: '買超', rank: 15, broker: '元大-古亭', buy: 302, sell: 75, net: 227, delta: 0, status: '波段續抱', share: '0.28%' },
+        { start: '2026-09-17', date: '2026-12-02', dir: '賣超', rank: 1, broker: '新加坡商瑞銀', buy: 2273, sell: 4258, net: -1985, delta: -17, status: '波段第一大空方（12/02微賣）', share: '2.48%' },
+        { start: '2026-09-17', date: '2026-12-02', dir: '賣超', rank: 2, broker: '美商高盛', buy: 3568, sell: 4038, net: -470, delta: -370, status: '外資重砍（12/02短多清倉）', share: '0.59%' },
+        { start: '2026-09-17', date: '2026-12-02', dir: '賣超', rank: 3, broker: '兆豐-南門', buy: 54, sell: 524, net: -470, delta: 0, status: '波段逢高減碼', share: '0.59%' },
+        { start: '2026-09-17', date: '2026-12-02', dir: '賣超', rank: 4, broker: '玉山證券', buy: 93, sell: 379, net: -286, delta: 0, status: '波段逢高減碼', share: '0.36%' },
+        { start: '2026-09-17', date: '2026-12-02', dir: '賣超', rank: 5, broker: '福勝', buy: 27, sell: 292, net: -265, delta: 0, status: '波段逢高減碼', share: '0.33%' },
+        { start: '2026-09-17', date: '2026-12-02', dir: '賣超', rank: 6, broker: '美好-蘆洲', buy: 20, sell: 270, net: -250, delta: 0, status: '波段逢高減碼', share: '0.31%' },
+        { start: '2026-09-17', date: '2026-12-02', dir: '賣超', rank: 7, broker: '美好-富順', buy: 54, sell: 287, net: -233, delta: 0, status: '波段逢高減碼', share: '0.29%' },
+        { start: '2026-09-17', date: '2026-12-02', dir: '賣超', rank: 8, broker: '國泰-敦南', buy: 785, sell: 1008, net: -223, delta: 43, status: '空方回補（12/02跌停低接）', share: '0.28%' },
+        { start: '2026-09-17', date: '2026-12-02', dir: '賣超', rank: 9, broker: '凱基-三多', buy: 13, sell: 232, net: -219, delta: 0, status: '波段逢高減碼', share: '0.27%' },
+        { start: '2026-09-17', date: '2026-12-02', dir: '賣超', rank: 10, broker: '群益金鼎-新竹', buy: 13, sell: 203, net: -190, delta: 0, status: '波段逢高減碼', share: '0.24%' },
+        { start: '2026-09-17', date: '2026-12-02', dir: '賣超', rank: 11, broker: '富邦-台北', buy: 644, sell: 798, net: -154, delta: -278, status: '短多清倉轉空（12/02大賣）', share: '0.19%' },
+        { start: '2026-09-17', date: '2026-12-02', dir: '賣超', rank: 12, broker: '兆豐-高雄', buy: 42, sell: 183, net: -141, delta: 0, status: '波段逢高減碼', share: '0.18%' },
+        { start: '2026-09-17', date: '2026-12-02', dir: '賣超', rank: 13, broker: '永豐金-板新', buy: 538, sell: 670, net: -132, delta: 0, status: '波段逢高減碼', share: '0.16%' },
+        { start: '2026-09-17', date: '2026-12-02', dir: '賣超', rank: 14, broker: '凱基-屏東', buy: 103, sell: 230, net: -127, delta: 0, status: '波段逢高減碼', share: '0.16%' },
+        { start: '2026-09-17', date: '2026-12-02', dir: '賣超', rank: 15, broker: '凱基-永華', buy: 35, sell: 155, net: -120, delta: 0, status: '波段逢高減碼', share: '0.15%' }
+      ];
+      let currentWave917Filter = 'all';
+
+      function renderWave917(filter) {
+        currentWave917Filter = filter || 'all';
+        const tbody = document.getElementById('wave917Tbody');
+        if (!tbody) return;
+
+        // Compute KPI totals from full WAVE917_RECORDS
+        let buySum = 0, sellSum = 0, upCnt = 0, downCnt = 0;
+        let latestDt = '2026-12-02';
+        WAVE917_RECORDS.forEach(function (r) {
+          if (r.date) latestDt = r.date;
+          if (r.dir === '買超') buySum += Math.abs(r.net);
+          else if (r.dir === '賣超') sellSum += Math.abs(r.net);
+          if (r.delta > 0) upCnt++;
+          else if (r.delta < 0) downCnt++;
+        });
+        const netDiff = buySum - sellSum;
+        const bEl = document.getElementById('w917BuyTotal');
+        const sEl = document.getElementById('w917SellTotal');
+        const nEl = document.getElementById('w917NetDiff');
+        const aEl = document.getElementById('w917AsOf');
+        const actEl = document.getElementById('w917ActiveSummary');
+        if (bEl) bEl.textContent = '+' + buySum.toLocaleString('zh-TW') + ' 張';
+        if (sEl) sEl.textContent = '-' + sellSum.toLocaleString('zh-TW') + ' 張';
+        if (nEl) {
+          nEl.textContent = (netDiff >= 0 ? '+' : '') + netDiff.toLocaleString('zh-TW') + ' 張';
+          nEl.className = 'mt-1 text-lg font-extrabold ' + (netDiff >= 0 ? 'text-tw-up' : 'text-tw-down');
+        }
+        if (aEl) aEl.textContent = '區間：2026-09-17 ～ ' + latestDt;
+        if (actEl) actEl.textContent = '加碼/回補 ' + upCnt + ' 家｜下車/減碼 ' + downCnt + ' 家';
+
+        const list = WAVE917_RECORDS.filter(function (r) {
+          if (currentWave917Filter === 'all') return true;
+          if (currentWave917Filter === 'active') return r.delta !== 0;
+          return r.dir === currentWave917Filter;
+        });
+
+        tbody.innerHTML = list.map(function (r) {
+          const isBuy = r.dir === '買超';
+          const deltaStr = r.delta === 0 ? '0' : ((r.delta > 0 ? '+' : '') + r.delta.toLocaleString('zh-TW'));
+          const deltaCls = r.delta > 0 ? 'text-tw-up font-extrabold' : (r.delta < 0 ? 'text-tw-down font-extrabold' : 'text-slate-400');
+          let badgeCls = 'bg-slate-100 text-slate-600';
+          if (r.status.indexOf('下車') !== -1 || r.status.indexOf('清倉') !== -1 || r.status.indexOf('重砍') !== -1) {
+            badgeCls = 'bg-amber-100 text-amber-900 border border-amber-300';
+          } else if (r.delta > 0) {
+            badgeCls = 'bg-red-50 text-red-700 border border-red-200';
+          } else if (r.status.indexOf('空方') !== -1) {
+            badgeCls = 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+          }
+          const isTop3 = ['國泰-館前', '元大-淡水', '富邦-青埔'].indexOf(r.broker) !== -1;
+          return '<tr class="hover:bg-slate-50/80">' +
+            '<td class="py-2 pr-2 whitespace-nowrap"><span class="rounded px-1.5 py-0.5 text-[10px] font-bold ' + (isBuy ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700') + '">' + r.dir + ' #' + r.rank + '</span></td>' +
+            '<td class="py-2 px-2 font-semibold text-slate-900 whitespace-nowrap">' + r.broker + (isTop3 ? ' <span class="ml-1 rounded bg-red-600 px-1 py-0.5 text-[9px] text-white">三主力</span>' : '') + '</td>' +
+            '<td class="py-2 px-2 text-right font-mono text-slate-600">' + r.buy.toLocaleString('zh-TW') + '</td>' +
+            '<td class="py-2 px-2 text-right font-mono text-slate-600">' + r.sell.toLocaleString('zh-TW') + '</td>' +
+            '<td class="py-2 px-2 text-right font-mono font-bold ' + (r.net >= 0 ? 'text-tw-up' : 'text-tw-down') + '">' + (r.net >= 0 ? '+' : '') + r.net.toLocaleString('zh-TW') + '</td>' +
+            '<td class="py-2 px-2 text-right font-mono ' + deltaCls + '">' + deltaStr + '</td>' +
+            '<td class="py-2 px-2"><span class="inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold ' + badgeCls + '">' + r.status + '</span></td>' +
+            '<td class="py-2 pl-2 text-right font-mono text-slate-500">' + (r.share || '-') + '</td>' +
+            '</tr>';
+        }).join('');
+      }
+
+      document.getElementById('w917Filters').addEventListener('click', function (e) {
+        const btn = e.target.closest('.w917-filter-btn');
+        if (!btn) return;
+        const f = btn.dataset.w917;
+        document.querySelectorAll('.w917-filter-btn').forEach(function (b) {
+          const active = b.dataset.w917 === f;
+          if (active) {
+            b.className = 'w917-filter-btn rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white';
+          } else if (b.dataset.w917 === 'active') {
+            b.className = 'w917-filter-btn rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800 hover:bg-amber-100';
+          } else {
+            b.className = 'w917-filter-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50';
+          }
+        });
+        renderWave917(f);
+      });
+      renderWave917('all');
+
       const DB_TABLES = {
+        wave917: {
+          headers: ['區間起日', '更新日期', '方向', '排名', '券商分點', '波段買進(張)', '波段賣出(張)', '9/17起累計(張)', '最新單日增減(張)', '短線動向判定', '佔成交比重'],
+          rows: WAVE917_RECORDS.map(function (r) {
+            return [r.start, r.date, r.dir, String(r.rank), r.broker, String(r.buy), String(r.sell), (r.net >= 0 ? '+' : '') + r.net, (r.delta > 0 ? '+' : '') + r.delta, r.status, r.share];
+          })
+        },
         briefing: {
           headers: ['欄位代碼', '儀表板區塊', '最新內容', '更新日期', '說明'],
           rows: [
@@ -2362,7 +2549,7 @@
       let dbSearchQuery = '';
 
       function updateDbCounts() {
-        const map = { price: 'dbCntPrice', top3: 'dbCntTop3', top20: 'dbCntTop20', events: 'dbCntEvents', tdcc: 'dbCntTdcc', briefing: 'dbCntBriefing' };
+        const map = { price: 'dbCntPrice', top3: 'dbCntTop3', top20: 'dbCntTop20', events: 'dbCntEvents', tdcc: 'dbCntTdcc', wave917: 'dbCntWave917', briefing: 'dbCntBriefing' };
         Object.keys(map).forEach(function (k) {
           const el = document.getElementById(map[k]);
           if (el) el.textContent = DB_TABLES[k].rows.length;
@@ -2962,14 +3149,37 @@
         if (statusEl && manualTrigger) statusEl.textContent = '正在同步 Google Sheets 累積資料庫...';
 
         try {
-          const [priceRows, brokerRows, top20Rows, eventRows, tdccRows, briefingRows] = await Promise.all([
+          const [priceRows, brokerRows, top20Rows, eventRows, tdccRows, briefingRows, wave917Rows] = await Promise.all([
             fetchSheetTab(activeSheetId, '每日價量與技術'),
             fetchSheetTab(activeSheetId, '三大鎖碼主力累積'),
             fetchSheetTab(activeSheetId, '前20大買賣分點紀錄'),
             fetchSheetTab(activeSheetId, '基本面與事件紀錄'),
             fetchSheetTab(activeSheetId, '集保股權分散').catch(function () { return []; }),
-            fetchSheetTab(activeSheetId, '每日盤後分析總控').catch(function () { return []; })
+            fetchSheetTab(activeSheetId, '每日盤後分析總控').catch(function () { return []; }),
+            fetchSheetTab(activeSheetId, '917起波段分點累計').catch(function () { return []; })
           ]);
+          if (wave917Rows.length > 1) {
+            const validW917 = wave917Rows.slice(1).filter(function (r) { return r[0] && r[4]; });
+            if (validW917.length > 0) {
+              DB_TABLES.wave917.rows = validW917.map(function (r) { return r.slice(0, 11); });
+              WAVE917_RECORDS = validW917.map(function (r) {
+                return {
+                  start: r[0] || '2026-09-17',
+                  date: r[1] || '',
+                  dir: r[2] || '',
+                  rank: Math.round(numVal(r[3])),
+                  broker: r[4] || '',
+                  buy: Math.round(numVal(r[5])),
+                  sell: Math.round(numVal(r[6])),
+                  net: Math.round(numVal(r[7])),
+                  delta: Math.round(numVal(r[8])),
+                  status: r[9] || '',
+                  share: r[10] || ''
+                };
+              });
+              renderWave917(currentWave917Filter);
+            }
+          }
           if (briefingRows.length > 1) {
             const validBrief = briefingRows.slice(1).filter(function (r) { return r[0]; });
             DB_TABLES.briefing.rows = validBrief;
