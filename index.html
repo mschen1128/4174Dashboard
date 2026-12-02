@@ -57,7 +57,7 @@
                 11/24 起暫停資券
               </span>
             </div>
-            <p class="text-xs text-slate-500">台灣上櫃生技醫療（紅漲綠跌）｜數據基準：2026/11/30（11/30停牌公布鼎晉解盲成功，12/01復牌）</p>
+            <p id="hdrBaseSubtitle" class="text-xs text-slate-500">台灣上櫃生技醫療（紅漲綠跌）｜數據基準：2026/12/01（鼎晉解盲成功復牌一字漲停 72.00 元，警訊 0/8）</p>
           </div>
         </div>
         <div class="flex items-center gap-3">
@@ -188,6 +188,44 @@
             <p id="overviewBannerBody" class="text-amber-900/90 leading-relaxed">
               浩鼎 Q4 強漲核心動能來自 <strong>11/13 諾華 20 億美元 ADC 授權</strong> 與 <strong>11/30 子公司鼎晉 (7876) OBI-858 三期解盲成功 (p&lt;0.001)</strong>。由於 Q3 每股淨值 9.23 元已於 <strong>11/24 起暫停融資融券</strong>，缺乏融資助漲下短線震盪極大，建議把握復牌脈衝於關鍵壓力區<strong>分批減碼、嚴守月線移動停利</strong>。
             </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily Post-Market Full Briefing (100% Auto-Synced from Google Sheet '每日盤後分析總控') -->
+      <div id="dailyBriefingCard" class="card-surface p-5 space-y-3 border-l-4 border-l-indigo-600">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <i data-lucide="newspaper" class="h-4 w-4 text-indigo-600"></i>
+            <h2 class="text-base font-bold text-slate-900">每日盤後深度分析快報（雲端自動同步）</h2>
+          </div>
+          <span id="briefDateBadge" class="rounded-full bg-indigo-50 px-2.5 py-0.5 text-xs font-bold text-indigo-700">基準日：2026-12-01</span>
+        </div>
+        <div class="grid grid-cols-1 gap-3 md:grid-cols-2 text-xs">
+          <div class="rounded-xl border border-indigo-100 bg-indigo-50/50 p-3.5 space-y-1.5">
+            <div class="font-bold text-indigo-900 flex items-center gap-1.5">
+              <span class="inline-block h-2 w-2 rounded-full bg-indigo-600"></span>一句話行動結論
+            </div>
+            <p id="briefVerdict" class="text-slate-800 leading-relaxed">綠燈續抱（警訊 0/8）：鼎晉 OBI-858 解盲成功帶動浩鼎復牌跳空一字漲停鎖死 72.00 元，全場惜售僅成交 431 張、三主力無倒貨空間，續抱待攻前高。</p>
+          </div>
+          <div class="rounded-xl border border-amber-200 bg-amber-50/60 p-3.5 space-y-1.5">
+            <div class="font-bold text-amber-950 flex items-center gap-1.5">
+              <span class="inline-block h-2 w-2 rounded-full bg-amber-600"></span>次日操盤重點
+            </div>
+            <p id="briefTomorrow" class="text-amber-950/90 leading-relaxed">次日（12/02）漲停價 79.20 元將直指 78.40–83.00 元前高套牢壓力帶；若未爆出 2,500 張以上巨量開高走低或長上影線則不急著下車，若於 78–83 元爆量轉弱再啟動第一批 25%–30% 分批獲利。</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 space-y-1.5">
+            <div class="font-bold text-slate-900 flex items-center gap-1.5">
+              <span class="inline-block h-2 w-2 rounded-full bg-red-600"></span>技術面與籌碼主力判讀
+            </div>
+            <p id="briefTech" class="text-slate-700 leading-relaxed">今日開盤即跳空一字漲停 72.00 元（+9.92%，振幅 0%），一口氣站回 MA5 (65.62)、MA10 (67.85)、MA20 (63.17) 三線之上；65.50–72.00 元形成解盲跳空缺口支撐。</p>
+            <p id="briefChips" class="text-slate-700 leading-relaxed pt-1 border-t border-slate-200/70">外資僅小賣 -22 張、投信 0 張續抱 157 張；全場總量僅 431 張，三主力維持鎖碼 3,825 張（11/25基準起累計 3 日／總計 63 日，倒貨 0.0%）；融資 1,935 張連 9 減。</p>
+          </div>
+          <div class="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 space-y-1.5">
+            <div class="font-bold text-slate-900 flex items-center gap-1.5">
+              <span class="inline-block h-2 w-2 rounded-full bg-emerald-600"></span>基本面與催化劑最新追蹤
+            </div>
+            <p id="briefFund" class="text-slate-700 leading-relaxed">鼎晉 (7876) OBI-858 兩項台灣三期臨床達標（p&lt;0.001），12/01 法說會公布施打第 3 天近 80% 改善、第 6 個月逾半維持 1 級以上改善且不良反應僅 2.0%、無中和抗體，拚 2027H1 送台灣 BLA、2028 上市；續盯諾華 3,000 萬美元簽約金 IFRS 認列時點與淨值重返 10 元進度。</p>
           </div>
         </div>
       </div>
@@ -492,10 +530,10 @@
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 class="text-base font-bold text-slate-900">浩鼎 (4174) 股價與成交量走勢圖</h2>
-            <p class="text-xs text-slate-500">資料來源：Goodinfo 日K線歷史資料 (至 11/26) ＋ 玩股網/CMoney (11/27 收盤 65.50 元)</p>
+            <p id="priceChartSub" class="text-xs text-slate-500">資料來源：雲端資料庫自動同步（最新交易日 2026-12-01 收盤 72.00 元）</p>
           </div>
           <div class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
-            <button type="button" data-chart-mode="daily" class="chart-mode-btn rounded-md bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 shadow-sm">近 21 交易日 (10/30–11/27)</button>
+            <button id="dailyChartBtn" type="button" data-chart-mode="daily" class="chart-mode-btn rounded-md bg-white px-3 py-1.5 text-xs font-semibold text-slate-900 shadow-sm">日線波段走勢 (自動同步)</button>
             <button type="button" data-chart-mode="monthly" class="chart-mode-btn rounded-md px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-slate-900">Q3–Q4 月線波段 (07–11月)</button>
           </div>
         </div>
@@ -520,9 +558,9 @@
               <thead>
                 <tr class="border-b border-slate-200 text-slate-500">
                   <th class="py-2 pr-2">均線週期</th>
-                  <th class="py-2 px-2 text-right">11/26 基準</th>
-                  <th class="py-2 px-2 text-right">11/27 推算</th>
-                  <th class="py-2 px-2 text-right">11/27 乖離率</th>
+                  <th class="py-2 px-2 text-right">前波基準</th>
+                  <th id="maColLatest" class="py-2 px-2 text-right">最新均線</th>
+                  <th id="maColBias" class="py-2 px-2 text-right">最新乖離率</th>
                   <th class="py-2 pl-2">狀態解讀</th>
                 </tr>
               </thead>
@@ -532,28 +570,28 @@
                   <td class="py-2.5 px-2 text-right tabular-nums text-slate-500">64.68</td>
                   <td id="ma5Val" class="py-2.5 px-2 text-right font-bold tabular-nums text-slate-900">64.98 ↗</td>
                   <td id="ma5Bias" class="py-2.5 px-2 text-right font-semibold tabular-nums tw-up">+0.80%</td>
-                  <td class="py-2.5 pl-2 text-slate-600">11/27 漲停重站上並翻揚</td>
+                  <td id="ma5Desc" class="py-2.5 pl-2 text-slate-600">站穩短均線之上，短線多頭強勢</td>
                 </tr>
                 <tr class="bg-amber-50/50">
                   <td class="py-2.5 pr-2 font-bold text-slate-900">MA10 (10日線)</td>
                   <td class="py-2.5 px-2 text-right tabular-nums text-slate-500">68.53</td>
                   <td id="ma10Val" class="py-2.5 px-2 text-right font-bold tabular-nums text-amber-800">68.59 ↗</td>
                   <td id="ma10Bias" class="py-2.5 px-2 text-right font-semibold tabular-nums tw-down">-4.51%</td>
-                  <td class="py-2.5 pl-2 font-medium text-amber-900">短線首要反壓關卡</td>
+                  <td id="ma10Desc" class="py-2.5 pl-2 font-medium text-amber-900">已收復 10 日線，轉為短線支撐</td>
                 </tr>
                 <tr>
                   <td class="py-2.5 pr-2 font-bold text-slate-900">MA20 (月線)</td>
                   <td class="py-2.5 px-2 text-right tabular-nums text-slate-500">60.02</td>
                   <td id="ma20Val" class="py-2.5 px-2 text-right font-bold tabular-nums text-slate-900">61.03 ↗</td>
                   <td id="ma20Bias" class="py-2.5 px-2 text-right font-semibold tabular-nums tw-up">+7.33%</td>
-                  <td class="py-2.5 pl-2 text-slate-600">波段核心防守線，已迅速收復</td>
+                  <td id="ma20Desc" class="py-2.5 pl-2 text-slate-600">波段核心防守線，月線持續上揚</td>
                 </tr>
                 <tr>
                   <td class="py-2.5 pr-2 font-bold text-slate-900">MA60 (季線)</td>
                   <td class="py-2.5 px-2 text-right tabular-nums text-slate-500">45.83</td>
-                  <td class="py-2.5 px-2 text-right font-bold tabular-nums text-slate-900">46.49 ↗</td>
-                  <td class="py-2.5 px-2 text-right font-semibold tabular-nums tw-up">+40.89%</td>
-                  <td class="py-2.5 pl-2 text-slate-600">陡峭多頭，正乖離仍偏大</td>
+                  <td id="ma60Val" class="py-2.5 px-2 text-right font-bold tabular-nums text-slate-900">47.87 ↗</td>
+                  <td id="ma60Bias" class="py-2.5 px-2 text-right font-semibold tabular-nums tw-up">+50.41%</td>
+                  <td id="ma60Desc" class="py-2.5 pl-2 text-slate-600">陡峭多頭，中期趨勢穩固</td>
                 </tr>
                 <tr>
                   <td class="py-2.5 pr-2 font-bold text-slate-900">MA120 (半年線)</td>
@@ -573,22 +611,21 @@
             </table>
           </div>
 
-          <!-- Momentum Indicators -->
+          <!-- Momentum Indicators (Auto-Synced) -->
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-3 pt-2">
             <div class="rounded-xl bg-slate-50 p-3 border border-slate-200/80">
-              <div class="text-[11px] font-semibold text-slate-500">9 日 KD（11/27 推算）</div>
-              <div class="mt-1 text-sm font-bold text-slate-900 tabular-nums">K 30.36 / D 40.05</div>
-              <p class="mt-0.5 text-[11px] text-slate-600">較 11/26 (K25.4/D44.9) 低檔收斂，尚未正式金叉</p>
+              <div id="kdCardLabel" class="text-[11px] font-semibold text-slate-500">9 日 KD 指標（最新同步）</div>
+              <div id="kdCardVal" class="mt-1 text-sm font-bold text-slate-900">低檔轉強</div>
+              <p id="kdCardDesc" class="mt-0.5 text-[11px] text-slate-600">12/01 一字漲停帶動 9日KD 自低檔黃金交叉向上</p>
             </div>
             <div class="rounded-xl bg-slate-50 p-3 border border-slate-200/80">
-              <div class="text-[11px] font-semibold text-slate-500">RSI 強弱指標</div>
-              <div class="mt-1 text-sm font-bold text-slate-900 tabular-nums">RSI(14) 58.18</div>
-              <p class="mt-0.5 text-[11px] text-slate-600">11/25 數據；RSI(6) 為 48.39 (11/20)，待 11/27 盤後更新</p>
+              <div class="text-[11px] font-semibold text-slate-500">RSI 與 MACD 動能結構</div>
+              <div id="rsiMacdCardVal" class="mt-1 text-sm font-bold text-amber-700">動能轉強</div>
+              <p id="rsiMacdCardDesc" class="mt-0.5 text-[11px] text-slate-600">量縮鎖漲停扭轉 11/26 跌停空方慣性，觀察前高量價結構</p>
             </div>
-            <div class="rounded-xl bg-slate-50 p-3 border border-slate-200/80">
-              <div class="text-[11px] font-semibold text-slate-500">MACD 動能結構</div>
-              <div class="mt-1 text-sm font-bold text-amber-700">高檔收斂偏弱</div>
-              <p class="mt-0.5 text-[11px] text-slate-600">11/19 起回檔使柱狀體轉弱，11/27 盤後數值待結算</p>
+            <div class="rounded-xl bg-indigo-50/60 p-3 border border-indigo-200/70">
+              <div class="text-[11px] font-semibold text-indigo-700">今日技術面總評（雲端同步）</div>
+              <p id="techLiveBrief" class="mt-1 text-[11px] text-slate-700 leading-relaxed">今日開盤即跳空一字漲停 72.00 元，站回 MA5/MA10/MA20 三線之上；65.50–72.00 元形成跳空缺口支撐。</p>
             </div>
           </div>
         </div>
@@ -596,8 +633,8 @@
         <!-- Support & Resistance Ladder -->
         <div class="card-surface p-5 lg:col-span-5 space-y-3">
           <h3 class="text-base font-bold text-slate-900">關鍵支撐與壓力價位階梯</h3>
-          <p class="text-xs text-slate-500">由上而下對照套牢壓力與波段防守區，作為分批掛單依據</p>
-          <div class="space-y-2 text-xs">
+          <p class="text-xs text-slate-500">由上而下即時對照最新收盤價、動態均線與套牢壓力區（自動換算距離％）</p>
+          <div id="srLadderContainer" class="space-y-2 text-xs">
             <div class="rounded-lg border border-red-200 bg-red-50/70 p-2.5 flex items-center justify-between gap-2">
               <div>
                 <span class="font-bold text-red-800">78.40 – 83.00 元</span>
@@ -666,12 +703,19 @@
 
     <!-- ==================== TAB 3: CHIPS & INSTITUTIONAL ==================== -->
     <section id="tab-chips" class="tab-panel hidden space-y-5">
+      <div class="rounded-xl border border-indigo-200 bg-indigo-50/60 p-4 text-xs flex items-start gap-3">
+        <div class="mt-0.5 rounded-lg bg-indigo-100 p-1.5 text-indigo-700"><i data-lucide="layers" class="h-4 w-4"></i></div>
+        <div class="space-y-1">
+          <div class="font-bold text-indigo-950">今日籌碼與三大鎖碼主力綜合解讀（雲端自動同步）</div>
+          <p id="chipsLiveBrief" class="text-slate-700 leading-relaxed">外資僅小賣 -22 張、投信 0 張續抱 157 張；全場總量僅 431 張，三主力維持鎖碼 3,825 張（11/25基準起累計 3 日／總計 63 日，倒貨 0.0%）；融資 1,935 張連 9 減。</p>
+        </div>
+      </div>
       <div class="grid grid-cols-1 gap-5 lg:grid-cols-2">
         <!-- Institutional Flow Chart -->
         <div class="card-surface p-5 space-y-3">
           <div>
-            <h2 class="text-base font-bold text-slate-900">本週三大法人買賣超 (11/23–11/27)</h2>
-            <p class="text-xs text-slate-500">11/23–11/26 源自 Goodinfo；11/27 係依環球生技週報扣減前 4 日推算（投信 +157、外資 +6）</p>
+            <h2 id="instChartTitle" class="text-base font-bold text-slate-900">近 5 交易日三大法人買賣超（自動同步）</h2>
+            <p id="instChartSub" class="text-xs text-slate-500">資料源自 Google 試算表「每日價量與技術」自動同步最新 5 個交易日外資與投信進出</p>
           </div>
           <div class="relative h-64 w-full">
             <canvas id="instChart"></canvas>
@@ -728,18 +772,18 @@
           </div>
           <div class="grid grid-cols-2 gap-3 text-xs">
             <div class="rounded-lg bg-slate-50 p-3 border border-slate-200/70">
-              <div class="text-slate-500">融資餘額 (11/26)</div>
+              <div id="marginDateLbl" class="text-slate-500">最新融資餘額</div>
               <div id="marginBalCard" class="mt-1 text-lg font-extrabold text-slate-900 tabular-nums">1,935 張</div>
-              <div class="text-[11px] text-slate-500">連減 8 日（11/11 高峰 2,541）</div>
+              <div id="marginSubDesc" class="text-[11px] text-slate-500">11/11 高峰 2,541 張持續消化中</div>
             </div>
             <div class="rounded-lg bg-slate-50 p-3 border border-slate-200/70">
               <div class="text-slate-500">融券餘額 / 券資比</div>
-              <div class="mt-1 text-lg font-extrabold text-slate-900 tabular-nums">18 張 / 0.91%</div>
+              <div id="shortBalCard" class="mt-1 text-lg font-extrabold text-slate-900 tabular-nums">17 張 / 0.88%</div>
               <div class="text-[11px] text-slate-500">10/07 軋空高峰曾達 394 張</div>
             </div>
           </div>
           <ul class="space-y-1.5 text-xs text-slate-600 leading-relaxed list-disc pl-4">
-            <li>因 2026 Q3 每股淨值 <strong>9.23 元</strong> 低於 10 元，11/24 起融資買進歸零，現有 1,983 張融資僅能賣出或現償了結。</li>
+            <li id="marginLiveBullet">11/24 停資券後融資買進歸零、僅能賣出償還，近 5 日已消化 241 張至 1,935 張；純現股與主力博弈結構下，關鍵價位震幅易放大。</li>
             <li>近 3 個月借券賣出餘額大減 <strong>-1,278 張 (-87.3%)</strong>，空方回補力道已大致釋放完畢。</li>
             <li>純現股與主力博弈結構下，流動性收縮會放大單日上下震幅（如 11/27 達 19.8%）。</li>
           </ul>
@@ -767,9 +811,9 @@
             <div class="space-y-2">
               <div class="font-bold text-slate-700">11/25 基準主力分點買賣超（截至 11/25 累計 60 日，含鉅額；後續由 11/25 起持續累積）</div>
               <div class="space-y-1.5 rounded-lg bg-slate-50 p-3 border border-slate-200/70">
-                <div class="flex justify-between"><span class="text-slate-700">★ 買超 #1：國泰-館前</span><span class="font-bold tw-up tabular-nums">+1,660 張 (鎖碼未賣)</span></div>
-                <div class="flex justify-between"><span class="text-slate-700">★ 買超 #2：元大-淡水</span><span class="font-bold tw-up tabular-nums">+1,178 張 (鎖碼未賣)</span></div>
-                <div class="flex justify-between"><span class="text-slate-700">★ 買超 #3：富邦-青埔</span><span class="font-bold tw-up tabular-nums">+987 張 (鎖碼未賣)</span></div>
+                <div class="flex justify-between"><span class="text-slate-700">★ 買超 #1：國泰-館前</span><span id="chipTop3Cathay" class="font-bold tw-up tabular-nums">1,660 張 (鎖碼未賣)</span></div>
+                <div class="flex justify-between"><span class="text-slate-700">★ 買超 #2：元大-淡水</span><span id="chipTop3Yuanta" class="font-bold tw-up tabular-nums">1,178 張 (鎖碼未賣)</span></div>
+                <div class="flex justify-between"><span class="text-slate-700">★ 買超 #3：富邦-青埔</span><span id="chipTop3Fubon" class="font-bold tw-up tabular-nums">987 張 (鎖碼未賣)</span></div>
                 <div class="flex justify-between"><span class="text-slate-600">買超 #4：臺銀-金山 / #5 福邦</span><span class="font-semibold tw-up tabular-nums">+742 / +405 張</span></div>
                 <div class="flex justify-between border-t border-slate-200 pt-1.5"><span class="text-slate-700">賣超 #1：新加坡商瑞銀</span><span class="font-bold tw-down tabular-nums">-2,055 張</span></div>
                 <div class="flex justify-between"><span class="text-slate-600">賣超 #2：兆豐-南門 / #3 玉山</span><span class="font-semibold tw-down tabular-nums">-447 / -329 張</span></div>
@@ -816,6 +860,13 @@
 
     <!-- ==================== TAB 4: FUNDAMENTALS & CATALYSTS ==================== -->
     <section id="tab-fundamentals" class="tab-panel hidden space-y-5">
+      <div class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-4 text-xs flex items-start gap-3">
+        <div class="mt-0.5 rounded-lg bg-emerald-100 p-1.5 text-emerald-700"><i data-lucide="flask-conical" class="h-4 w-4"></i></div>
+        <div class="space-y-1">
+          <div class="font-bold text-emerald-950">最新基本面與催化劑盤後追蹤（雲端自動同步）</div>
+          <p id="fundLiveBrief" class="text-slate-700 leading-relaxed">鼎晉 (7876) OBI-858 兩項台灣三期臨床達標（p&lt;0.001），12/01 法說會公布施打第 3 天近 80% 改善、第 6 個月逾半維持 1 級以上改善且不良反應僅 2.0%、無中和抗體，拚 2027H1 送台灣 BLA、2028 上市；續盯諾華 3,000 萬美元簽約金 IFRS 認列時點與淨值重返 10 元進度。</p>
+        </div>
+      </div>
       <!-- Financials & Cash Runway -->
       <div class="grid grid-cols-1 gap-5 lg:grid-cols-12">
         <div class="card-surface p-5 lg:col-span-7 space-y-3">
@@ -1117,6 +1168,9 @@
             </button>
             <button type="button" data-db-tab="tdcc" class="db-subtab-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">
               集保股權分散 <span id="dbCntTdcc" class="ml-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px]">9</span>
+            </button>
+            <button type="button" data-db-tab="briefing" class="db-subtab-btn rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-50">
+              每日盤後分析總控 <span id="dbCntBriefing" class="ml-1 rounded bg-slate-100 px-1.5 py-0.5 text-[10px]">14</span>
             </button>
           </div>
           <div class="relative w-full sm:w-64">
@@ -2070,7 +2124,7 @@
         });
         saveStorage(BROKER_KEY, brokerHistory);
         renderBrokerTracker();
-        if (typeof syncAllSectionsFromDB === 'function') syncAllSectionsFromDB();
+        if (typeof refreshAllDynamicViews === 'function') refreshAllDynamicViews();
         document.getElementById('btCathay').value = '0';
         document.getElementById('btYuanta').value = '0';
         document.getElementById('btFubon').value = '0';
@@ -2083,7 +2137,7 @@
         brokerHistory = brokerHistory.filter(function (r) { return r.id !== delId; });
         saveStorage(BROKER_KEY, brokerHistory);
         renderBrokerTracker();
-        if (typeof syncAllSectionsFromDB === 'function') syncAllSectionsFromDB();
+        if (typeof refreshAllDynamicViews === 'function') refreshAllDynamicViews();
         showToast('已刪除該筆分點紀錄');
       });
 
@@ -2091,7 +2145,7 @@
         brokerHistory = [];
         saveStorage(BROKER_KEY, brokerHistory);
         renderBrokerTracker();
-        if (typeof syncAllSectionsFromDB === 'function') syncAllSectionsFromDB();
+        if (typeof refreshAllDynamicViews === 'function') refreshAllDynamicViews();
         showToast('已重置三主力後續異動');
       });
 
@@ -2158,10 +2212,34 @@
       });
 
       // ---------- ACCUMULATED DATABASE (4 SHEETS VIEWER) ----------
+      let BRIEFING = {
+        latest_date: '2026-12-01',
+        header_subtitle: '台灣上櫃生技醫療（紅漲綠跌）｜數據基準：2026/12/01（鼎晉解盲成功復牌一字漲停 72.00 元，警訊 0/8）',
+        action_verdict: '綠燈續抱（警訊 0/8）：鼎晉 OBI-858 解盲成功帶動浩鼎復牌跳空一字漲停鎖死 72.00 元，全場惜售僅成交 431 張、三主力無倒貨空間，續抱待攻前高。',
+        tomorrow_plan: '次日（12/02）漲停價 79.20 元將直指 78.40–83.00 元前高套牢壓力帶；若未爆出 2,500 張以上巨量開高走低或長上影線則不急著下車，若於 78–83 元爆量轉弱再啟動第一批 25%–30% 分批獲利。',
+        tech_summary: '今日開盤即跳空一字漲停 72.00 元（+9.92%，振幅 0%），一口氣站回 MA5 (65.62)、MA10 (67.85)、MA20 (63.17) 三線之上；65.50–72.00 元形成解盲跳空缺口支撐，未回補 65.50 元前皆屬強勢多頭。',
+        ma60_val: '47.87',
+        kd_status: '低檔轉強｜12/01 一字漲停帶動 9日KD 自低檔（前值 K 30.3 / D 40.0）黃金交叉向上',
+        rsi_macd_status: '動能轉強｜量縮鎖漲停扭轉 11/26 跌停空方慣性，後續觀察前高 78.4–83.0 元量價結構',
+        chips_summary: '外資僅小賣 -22 張、投信 0 張續抱 157 張；全場總量僅 431 張，三主力（國泰-館前／元大-淡水／富邦-青埔）維持鎖碼 3,825 張（11/25基準起累計 3 日／總計 63 日，倒貨 0.0%）；融資 1,935 張連 9 減。',
+        short_balance: '17 張 / 0.88%',
+        margin_note: '11/24 停資券後融資買進歸零、僅能賣出償還，近 5 日已消化 241 張至 1,935 張；純現股與主力博弈結構下，關鍵價位震幅易放大。',
+        fundamental_summary: '鼎晉 (7876) OBI-858 兩項台灣三期臨床達標（p<0.001），12/01 法說會公布施打第 3 天近 80% 改善、第 6 個月逾半維持 1 級以上改善且不良反應僅 2.0%、無中和抗體，拚 2027H1 送台灣 BLA、2028 上市；續盯諾華 3,000 萬美元簽約金 IFRS 認列時點與淨值重返 10 元進度。',
+        warning_flags: '0,0,0,0,0,0,0,0',
+        warning_detail: '全數未觸發（0/8）：一字漲停鎖死無開高走低、站回月線、尚未爆量攻前高、外資僅微賣 22 張且投信未賣、三主力零倒貨、集保千張大戶升至 36.80%。'
+      };
+
       const DB_TABLES = {
+        briefing: {
+          headers: ['欄位代碼', '儀表板區塊', '最新內容', '更新日期', '說明'],
+          rows: [
+            ['latest_date', '最新資料日期', '2026-12-01', '2026-12-01', '最新盤後交易日']
+          ]
+        },
         price: {
           headers: ['日期', '開盤', '最高', '最低', '收盤', '漲跌', '漲跌幅(%)', '成交量(張)', '外資(張)', '投信(張)', '融資餘額(張)', '警訊分數', '關鍵備註', '來源'],
           rows: [
+            ['2026-12-01', '72.00', '72.00', '72.00', '72.00', '+6.50', '+9.92%', '431', '-22', '0', '1,935', '0', '鼎晉OBI-858三期解盲成功復牌跳空一字漲停鎖死72.00元(委買高掛1,204~4,600張、量縮僅431張)；站回MA5/MA10/MA20三線之上；外資小賣-22張、投信0張', 'https://pchome.megatime.com.tw/m/stock/sid4174_1.html'],
             ['2026-11-30', '65.50', '65.50', '65.50', '65.50', '0.00', '0.00%', '0', '0', '0', '1,935', '0', '暫停交易一日(下午4時公布子公司鼎晉OBI-858三期解盲成功p<0.001)；12/1起恢復交易', 'https://money.udn.com/money/story/5612/9911295?from=edn_newest_index'],
             ['2026-11-27', '55.10', '65.50', '53.70', '65.50', '+5.90', '+9.90%', '2,197', '+6', '+157', '1,935', '0', '早盤跌停53.7拉漲停65.5(振幅19.8%)；外資+6、投信+157；融資續減48張至1,935張；集保400張以上大戶回落至43.06%', 'https://goodinfo.tw/tw/StockDetail.asp?STOCK_ID=4174'],
             ['2026-11-26', '64.00', '64.30', '59.60', '59.60', '-6.60', '-9.97%', '1,268', '-179', '0', '1,983', '3', '跌停鎖死微破月線；外資連4賣；融資連減8日', 'https://goodinfo.tw/tw/ShowK_Chart.asp?STOCK_ID=4174&CHT_CAT=DATE'],
@@ -2189,6 +2267,7 @@
         top3: {
           headers: ['日期', '國泰-館前(張)', '元大-淡水(張)', '富邦-青埔(張)', '三主力合計(張)', '第一大賣超-瑞銀(張)', '備註', '來源'],
           rows: [
+            ['2026-12-01', '0', '0', '0', '0', '0', '12/01復牌一字漲停鎖死(全場僅成交431張，無主力大量倒貨空間)；自11/25基準起累計追蹤3日(總計63日)維持鎖碼3,825張', 'https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_4174.djhtm'],
             ['2026-11-30', '0', '0', '0', '0', '0', '11/30因重大訊息(鼎晉OBI-858三期解盲成功)暫停交易一日，無成交與分點異動', 'https://www.tpex.org.tw/zh-tw/about/company/press/detail.html?23204'],
             ['2026-11-27', '0', '0', '0', '0', '-60', '11/27漲停當日三主力均未進前15大買賣超(維持鎖碼)；國泰證券總公司買超+157張(投信)；瑞銀賣超-60張', 'https://fubon-ebrokerdj.fbs.com.tw/z/zc/zco/zco_4174.djhtm'],
             ['2026-11-25', '+1,660', '+1,178', '+987', '+3,825', '-2,055', '60日分點日報基準(含鉅額交易；佔Top10買超57.6%)', '2683.png']
@@ -2252,6 +2331,7 @@
         events: {
           headers: ['日期', '類別', '標題', '關鍵數據與影響', '來源連結'],
           rows: [
+            ['2026-12-01', '復牌與法說', '浩鼎復牌跳空一字漲停 72 元 & 鼎晉 (7876) 實體法說會登場', '隨鼎晉OBI-858兩項三期解盲達標(p<0.001、施打第3天近80%改善、第6個月逾半維持改善)，浩鼎復牌一字漲停鎖死72.00元(成交431張、收盤委買1,204張)；鼎晉早盤衝高83.1元(+30%)並於下午召開法說會推進2027H1台灣BLA藥證申請與國際授權洽談', 'https://today.line.me/tw/v3/article/5yOgXwr'],
             ['2026-11-30', '重大解盲', '鼎晉 OBI-858 三期臨床解盲成功 & 12/1 恢復交易', '浩鼎與鼎晉11/30暫停交易並於下午4時宣布OBI-858兩項台灣三期臨床(約600人)主要療效指標均達標(p<0.001)，效果持續至24週且無中和性抗體，預計2027H1向TFDA申請藥證、拚2028上市；浩鼎12/1起恢復交易', 'https://money.udn.com/money/story/5612/9911295?from=edn_newest_index'],
             ['2026-12-01', '即將到來', '鼎晉生技 (7876) 法說會與 OBI-858 解盲', '市場高度預期11/30至12/01前後公布肉毒桿菌素台灣三期解盲成果，具二元事件與利多出盡風險', 'https://ec.ltn.com.tw/article/breakingnews/5655126'],
             ['2026-11-27', '盤面事件', '鼎晉解盲題材引發跌停急拉漲停', '早盤殺至跌停53.70元後逆轉鎖漲停65.50元(振幅19.8%)；投信正式買超+157張', 'https://www.cathaysec.com.tw/cathaysec/News/nContent.aspx?NewsDate=20261127&CSeqNO=E9905635'],
@@ -2282,7 +2362,7 @@
       let dbSearchQuery = '';
 
       function updateDbCounts() {
-        const map = { price: 'dbCntPrice', top3: 'dbCntTop3', top20: 'dbCntTop20', events: 'dbCntEvents', tdcc: 'dbCntTdcc' };
+        const map = { price: 'dbCntPrice', top3: 'dbCntTop3', top20: 'dbCntTop20', events: 'dbCntEvents', tdcc: 'dbCntTdcc', briefing: 'dbCntBriefing' };
         Object.keys(map).forEach(function (k) {
           const el = document.getElementById(map[k]);
           if (el) el.textContent = DB_TABLES[k].rows.length;
@@ -2707,6 +2787,124 @@
             }
           }
 
+          // C2. Sync Full Cloud Briefing ('每日盤後分析總控') + Dynamic Ladder + Checklist + Tab 2/3/4 Texts
+          const hdrSub = document.getElementById('hdrBaseSubtitle');
+          if (hdrSub) {
+            hdrSub.textContent = BRIEFING.header_subtitle || ('台灣上櫃生技醫療（紅漲綠跌）｜數據基準：' + latestDate + '（收盤 ' + closeP.toFixed(2) + ' 元，警訊 ' + warnScore + '/8）');
+          }
+          const setTxt = function (id, txt) {
+            const el = document.getElementById(id);
+            if (el && txt !== undefined && txt !== null && txt !== '') el.textContent = txt;
+          };
+          setTxt('briefDateBadge', '基準日：' + (BRIEFING.latest_date || latestDate));
+          setTxt('briefVerdict', BRIEFING.action_verdict);
+          setTxt('briefTomorrow', BRIEFING.tomorrow_plan);
+          setTxt('briefTech', BRIEFING.tech_summary);
+          setTxt('briefChips', BRIEFING.chips_summary);
+          setTxt('briefFund', BRIEFING.fundamental_summary);
+          setTxt('techLiveBrief', BRIEFING.tech_summary);
+          setTxt('chipsLiveBrief', BRIEFING.chips_summary);
+          setTxt('fundLiveBrief', BRIEFING.fundamental_summary);
+          setTxt('shortBalCard', BRIEFING.short_balance);
+          setTxt('marginLiveBullet', BRIEFING.margin_note);
+
+          if (BRIEFING.kd_status) {
+            const kdParts = BRIEFING.kd_status.split('｜');
+            setTxt('kdCardLabel', '9 日 KD 指標（' + (BRIEFING.latest_date || latestDate) + '）');
+            setTxt('kdCardVal', kdParts[0] || BRIEFING.kd_status);
+            if (kdParts[1]) setTxt('kdCardDesc', kdParts.slice(1).join('｜'));
+          }
+          if (BRIEFING.rsi_macd_status) {
+            const rmParts = BRIEFING.rsi_macd_status.split('｜');
+            setTxt('rsiMacdCardVal', rmParts[0] || BRIEFING.rsi_macd_status);
+            if (rmParts[1]) setTxt('rsiMacdCardDesc', rmParts.slice(1).join('｜'));
+          }
+
+          const firstDate = priceRows.length > 0 ? priceRows[priceRows.length - 1][0] : '';
+          setTxt('priceChartSub', '資料來源：雲端資料庫自動同步（最新交易日 ' + latestDate + ' 收盤 ' + closeP.toFixed(2) + ' 元）');
+          setTxt('dailyChartBtn', '近 ' + priceRows.length + ' 交易日 (' + (firstDate.slice(5).replace('-', '/')) + '–' + shortD + ')');
+          setTxt('maColLatest', shortD + ' 均線');
+          setTxt('maColBias', shortD + ' 乖離率');
+          setTxt('ma5Desc', closeP >= ma5 ? '收盤站上 5 日線，短線動能偏多' : '收盤跌破 5 日線，短線轉弱整理');
+          setTxt('ma10Desc', closeP >= ma10 ? '已收復 10 日線，轉為短線支撐' : '位於 10 日線之下，短線首要反壓');
+          setTxt('ma20Desc', closeP >= ma20 ? '穩站月線之上，波段多頭防守有效' : '跌破 MA20 月線，須嚴守減碼紀律');
+
+          const ma60Num = numVal(BRIEFING.ma60_val) || 47.87;
+          setMaCell('ma60Val', 'ma60Bias', ma60Num);
+          setTxt('ma60Desc', closeP >= ma60Num ? '陡峭多頭，中期趨勢穩固' : '跌破季線生命線');
+
+          const srBox = document.getElementById('srLadderContainer');
+          if (srBox && closeP > 0) {
+            const pctDiff = function (target) {
+              const d = ((target - closeP) / closeP) * 100;
+              return (d >= 0 ? '+' : '') + d.toFixed(1) + '%';
+            };
+            const rngDiff = function (lo, hi) {
+              return pctDiff(lo) + '~' + pctDiff(hi);
+            };
+            srBox.innerHTML =
+              '<div class="rounded-lg border border-red-200 bg-red-50/70 p-2.5 flex items-center justify-between gap-2">' +
+                '<div><span class="font-bold text-red-800">78.40 – 83.00 元</span><span class="ml-1.5 rounded bg-red-200/70 px-1.5 py-0.5 text-[10px] font-bold text-red-900">強壓力</span>' +
+                '<p class="mt-0.5 text-[11px] text-red-900/80">11/17 一字漲停至 11/18 爆量 2,800 張創高套牢區</p></div>' +
+                '<span class="font-bold tabular-nums text-red-700 shrink-0">' + rngDiff(78.40, 83.00) + '</span>' +
+              '</div>' +
+              '<div class="rounded-lg border border-orange-200 bg-orange-50/70 p-2.5 flex items-center justify-between gap-2">' +
+                '<div><span class="font-bold text-orange-900">71.30 – 72.90 元</span><span class="ml-1.5 rounded bg-orange-200/70 px-1.5 py-0.5 text-[10px] font-bold text-orange-900">關鍵樞紐</span>' +
+                '<p class="mt-0.5 text-[11px] text-orange-900/80">11/16 跳空價、11/25 高點與 12/01 復牌漲停價</p></div>' +
+                '<span class="font-bold tabular-nums text-orange-800 shrink-0">' + rngDiff(71.30, 72.90) + '</span>' +
+              '</div>' +
+              '<div class="rounded-lg border-2 border-slate-900 bg-slate-900 text-white p-2.5 flex items-center justify-between">' +
+                '<div class="flex items-center gap-2"><span class="inline-block h-2.5 w-2.5 rounded-full bg-red-500"></span><span class="font-bold">目前收盤價：' + closeP.toFixed(2) + ' 元</span></div>' +
+                '<span class="text-[11px] font-semibold text-red-300">' + shortD + ' (' + (pctP >= 0 ? '+' : '') + pctP.toFixed(2) + '%)</span>' +
+              '</div>' +
+              '<div class="rounded-lg border border-amber-200 bg-amber-50/70 p-2.5 flex items-center justify-between gap-2">' +
+                '<div><span class="font-bold text-amber-900">' + ma10.toFixed(2) + ' 元</span><span class="ml-1.5 rounded bg-amber-200/70 px-1.5 py-0.5 text-[10px] font-bold text-amber-900">MA10 短線分界</span>' +
+                '<p class="mt-0.5 text-[11px] text-amber-900/80">動態 10 日均線（MA5：' + ma5.toFixed(2) + ' 元）</p></div>' +
+                '<span class="font-bold tabular-nums text-amber-800 shrink-0">' + pctDiff(ma10) + '</span>' +
+              '</div>' +
+              '<div class="rounded-lg border border-emerald-200 bg-emerald-50/70 p-2.5 flex items-center justify-between gap-2">' +
+                '<div><span class="font-bold text-emerald-900">' + ma20.toFixed(2) + ' – 65.50 元</span><span class="ml-1.5 rounded bg-emerald-200/70 px-1.5 py-0.5 text-[10px] font-bold text-emerald-900">核心支撐</span>' +
+                '<p class="mt-0.5 text-[11px] text-emerald-900/80">MA20 月線 (' + ma20.toFixed(2) + ') 與 12/01 跳空缺口下緣 (65.50)</p></div>' +
+                '<span class="font-bold tabular-nums text-emerald-800 shrink-0">' + rngDiff(Math.min(ma20, 65.5), Math.max(ma20, 65.5)) + '</span>' +
+              '</div>' +
+              '<div class="rounded-lg border border-teal-200 bg-teal-50/70 p-2.5 flex items-center justify-between gap-2">' +
+                '<div><span class="font-bold text-teal-900">53.70 – 55.10 元</span><span class="ml-1.5 rounded bg-teal-200/70 px-1.5 py-0.5 text-[10px] font-bold text-teal-900">波段強撐</span>' +
+                '<p class="mt-0.5 text-[11px] text-teal-900/80">11/27 跌停 V 轉低點與 11/10–11/11 跳空區</p></div>' +
+                '<span class="font-bold tabular-nums text-teal-800 shrink-0">' + rngDiff(53.70, 55.10) + '</span>' +
+              '</div>' +
+              '<div class="rounded-lg border border-slate-200 bg-slate-50 p-2.5 flex items-center justify-between gap-2">' +
+                '<div><span class="font-bold text-slate-800">43.00 – ' + ma60Num.toFixed(2) + ' 元</span><span class="ml-1.5 rounded bg-slate-200 px-1.5 py-0.5 text-[10px] font-bold text-slate-700">中期生命線</span>' +
+                '<p class="mt-0.5 text-[11px] text-slate-600">MA60 季線 (' + ma60Num.toFixed(2) + ') 與 11/06 整理低點 (43.00)</p></div>' +
+                '<span class="font-bold tabular-nums text-slate-600 shrink-0">' + rngDiff(43.00, ma60Num) + '</span>' +
+              '</div>';
+          }
+
+          if (INST_WEEK.length > 0) {
+            setTxt('instChartTitle', '近 5 交易日三大法人買賣超 (' + INST_WEEK[0].date + '–' + INST_WEEK[INST_WEEK.length - 1].date + ')');
+          }
+          setTxt('marginDateLbl', '最新融資餘額 (' + shortD + ')');
+          const fmtChipBroker = function (cur, delta) {
+            const st = delta > 0 ? ('加碼 +' + delta) : (delta < 0 ? ('調節 ' + delta) : '鎖碼未賣');
+            return cur.toLocaleString('zh-TW') + ' 張 (' + st + ')';
+          };
+          setTxt('chipTop3Cathay', fmtChipBroker(t3Stats.curC, t3Stats.deltaC));
+          setTxt('chipTop3Yuanta', fmtChipBroker(t3Stats.curY, t3Stats.deltaY));
+          setTxt('chipTop3Fubon',  fmtChipBroker(t3Stats.curF, t3Stats.deltaF));
+
+          if (BRIEFING.warning_flags) {
+            const flags = String(BRIEFING.warning_flags).split(',').map(function (s) { return s.trim() === '1'; });
+            if (flags.length === CHECKLIST_ITEMS.length) {
+              CHECKLIST_ITEMS.forEach(function (item, idx) {
+                checkedState[item.id] = flags[idx];
+              });
+              renderChecklist();
+              if (BRIEFING.warning_detail) {
+                const adv = document.getElementById('signalAdvice');
+                if (adv) adv.textContent = '[雲端自動判定 ' + (BRIEFING.latest_date || latestDate) + '] ' + BRIEFING.warning_detail;
+              }
+            }
+          }
+
           // D. Sync Daily Log Tab (merge cloud scheduled entries with user local logs)
           const logTbody = document.getElementById('logTbody');
           if (logTbody) {
@@ -2764,13 +2962,23 @@
         if (statusEl && manualTrigger) statusEl.textContent = '正在同步 Google Sheets 累積資料庫...';
 
         try {
-          const [priceRows, brokerRows, top20Rows, eventRows, tdccRows] = await Promise.all([
+          const [priceRows, brokerRows, top20Rows, eventRows, tdccRows, briefingRows] = await Promise.all([
             fetchSheetTab(activeSheetId, '每日價量與技術'),
             fetchSheetTab(activeSheetId, '三大鎖碼主力累積'),
             fetchSheetTab(activeSheetId, '前20大買賣分點紀錄'),
             fetchSheetTab(activeSheetId, '基本面與事件紀錄'),
-            fetchSheetTab(activeSheetId, '集保股權分散').catch(function () { return []; })
+            fetchSheetTab(activeSheetId, '集保股權分散').catch(function () { return []; }),
+            fetchSheetTab(activeSheetId, '每日盤後分析總控').catch(function () { return []; })
           ]);
+          if (briefingRows.length > 1) {
+            const validBrief = briefingRows.slice(1).filter(function (r) { return r[0]; });
+            DB_TABLES.briefing.rows = validBrief;
+            validBrief.forEach(function (r) {
+              const key = String(r[0] || '').trim();
+              const val = String(r[2] || '').trim();
+              if (key && val) BRIEFING[key] = val;
+            });
+          }
           if (tdccRows.length > 1) {
             const validTdcc = tdccRows.slice(1).filter(function (r) { return r[0]; });
             DB_TABLES.tdcc.rows = validTdcc.slice().reverse();
@@ -2923,6 +3131,9 @@
               renderTop20(currentTop20Filter);
             }
           }
+
+          // 4. Refresh ALL dynamic UI sections (KPI cards, Banner, Daily Briefing, 4 Pillars, MA/SR Ladder, Chips, Fundamentals, Checklist, Logs)
+          refreshAllDynamicViews();
 
           const nowStr = new Date().toLocaleTimeString('zh-TW', { hour: '2-digit', minute: '2-digit' });
           if (dot) dot.className = 'inline-block h-2.5 w-2.5 rounded-full bg-emerald-500';
